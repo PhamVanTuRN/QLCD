@@ -29,7 +29,17 @@ QR trong kiểm thử trình duyệt dùng TOTP sinh từ khóa thử nghiệm. 
 
 Bộ này đo giới hạn DOM, phân trang, hai trục cuộn, header sticky, pager ngoài vùng cuộn, overflow, các viewport desktop/mobile, reflow tương đương zoom, trạng thái lỗi/thử lại, dialog và axe. Mock chứng minh hiển thị và tham số request; `test:browser` tiếp tục chứng minh API thật/CSRF/OTP và nghiệp vụ trên InMemory cô lập. Chưa thay thế kiểm SQL, kiểm tải đồng thời, memory profiling hoặc zoom trình duyệt thật. Đặt `QLCD_CHROMIUM_PATH` khi cần Chrome đã cài. CI chạy cả hai bộ và giữ ảnh/báo cáo.
 
+## Kiểm tra hydration của root layout
+
+Sau `npm run build`, chạy `npm run test:hydration` trong frontend; đặt `QLCD_CHROMIUM_PATH` tới Chrome nếu Playwright chưa có browser. Script mở Next production trên cổng loopback riêng, dùng profile Chrome tạm không extension, mock phiên ẩn danh và không truy cập SQL. So sánh class SSR với DOM sau hydration và thao tác mở ô mã kích hoạt; không gửi thông tin đăng nhập.
+
+Để chẩn đoán trên Next development đang chạy: `QLCD_HYDRATION_URL=http://127.0.0.1:3000 npm run test:hydration -- --external-control`. Ca đối chứng dùng init script chỉ trong test để thêm `mdl-js` trước React và yêu cầu xuất hiện cảnh báo hydration; không sửa CSP hay mã ứng dụng. Cảnh báo thuộc tính này chỉ được yêu cầu ở development. Không dùng ca tiêm làm bằng chứng extension cụ thể đã gây lỗi trên máy người dùng.
+
+Nếu chỉ trình duyệt thường báo class lạ: so sánh Network → document → Response với Elements → html; thử profile Guest sạch, rồi bật từng extension để đối chiếu. Đặt DOM breakpoint trên `html` → Break on → Attribute modifications và tải lại trang để xem call stack/nguồn script (kể cả content script); có thể cần chạy lại thao tác gây lỗi nếu breakpoint chưa bắt được thay đổi lúc tải. Ghi URL/ID extension từ stack, không chép token hay dữ liệu phiên. Không thêm `suppressHydrationWarning`, xóa class lạ hoặc dùng effect để che triệu chứng.
+
 ## Hồi quy biến động thành viên
+
+`MemberProfileTests` kiểm mã nhân viên null/rỗng/whitespace hoặc có giá trị, trùng mã/CCCD, độ dài, giới tính/học vấn bắt buộc, tuổi và phạm vi tiếp nhận; tạo → đọc/tìm kiếm → sửa và tìm kiếm phúc lợi/sáng kiến khi mã null. `QLCD_TEST_PROFILE_SQL_CONNECTION` phải trỏ SQL kiểm thử được phép tạo/drop database: mỗi ca SQL dùng tên `QLCD_Test_Profile_*` riêng, diễn tập nâng từ MemberChangeWorkflow, giữ mã/ID cũ, migrate lặp/schema trống, nhiều null, unique index và chặn Down khi có null. Không dùng database nghiệp vụ làm fixture. HTTP smoke bổ sung thiếu giới tính/học vấn và mã null; browser smoke tạo/xem/sửa hồ sơ không mã tại CĐBP chưa có tổ, vẫn giữ kiểm tuổi/phạm vi.
 
 `dotnet test backend/QLCD.sln --filter FullyQualifiedName~MemberChangeTests` chạy fixture tổng hợp. Đặt `QLCD_TEST_LIFECYCLE_SQL_CONNECTION` tới SQL Server kiểm thử để toàn bộ nhóm dùng database tên `QLCD_Test_Lifecycle_*` riêng cho từng ca rồi tự dọn; có diễn tập schema trước migration, nâng dữ liệu cũ, áp lặp, hai người tiếp nhận và rollback sau SaveChanges. Không dùng connection của database thật.
 

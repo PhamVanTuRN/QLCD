@@ -32,13 +32,13 @@ export default function MemberSelect({ value, onChange, organizationId, selected
       <select className={field} value={value} required={required}
         onChange={event => {
           const member = options.find(option => option.id === event.target.value);
-          if (member) setChosen({ id: member.id, text: `${member.hoTen} (${member.maNhanVien})` });
+          if (member) setChosen({ id: member.id, text: `${member.hoTen}${member.maNhanVien ? ` (${member.maNhanVien})` : ""}` });
           onChange(event.target.value, member?.maToCongDoan);
         }}>
         <option value="">Chọn đoàn viên</option>
         {value && !options.some(option => option.id === value) &&
           <option value={value}>{chosen?.id === value ? chosen.text : selectedName || "Đoàn viên đã chọn"}</option>}
-        {options.map(member => <option key={member.id} value={member.id}>{member.hoTen} ({member.maNhanVien})</option>)}
+        {options.map(member => <option key={member.id} value={member.id}>{member.hoTen}{member.maNhanVien ? ` (${member.maNhanVien})` : ""}</option>)}
       </select>
     </label>
     {loading && <p role="status" className="text-copy">Đang tìm đoàn viên…</p>}

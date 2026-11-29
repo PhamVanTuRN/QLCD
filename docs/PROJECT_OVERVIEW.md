@@ -1,5 +1,7 @@
 # Kiến trúc, dữ liệu và quyền hiện hành
 
+Người mới bắt đầu tại [Hướng dẫn đọc và phát triển QLCD](DEVELOPER_GUIDE.md): bản đồ code, bốn luồng UI → API → SQL, cách thêm chức năng, lệnh chạy/kiểm thử và các điểm tài liệu cần đối chiếu theo phiên bản.
+
 QLCD phục vụ quản trị viên và cán bộ công đoàn. Cây tổ chức có một CĐCS, các CĐBP và các tổ. Một tổ có thể trực thuộc CĐCS hoặc CĐBP. Có thể tiếp nhận đoàn viên tại tổ đang hoạt động hoặc tại CĐBP đang hoạt động chưa có tổ. Khi chuyển sinh hoạt, dùng đề nghị có phê duyệt và tiếp nhận; chưa hoàn tất thì giữ nguyên quân số. [Quy trình biến động](business/MEMBER_LIFECYCLE.md). [Quy tắc nghiệp vụ](03-Business-Rules.md)
 
 | Thành phần | Công nghệ và trách nhiệm |

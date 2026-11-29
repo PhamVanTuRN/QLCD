@@ -21,7 +21,7 @@ public class DoanVien : BaseEntity
     public string? AnhDaiDienUrl { get; set; }
 
     // Thông tin quân nhân / cán bộ
-    public required string MaNhanVien { get; set; }
+    public string? MaNhanVien { get; set; }
     public QuanHam? CapBacQuanHam { get; set; }
     public string? ChucVu { get; set; }
     public string? ChucDanhChuyenMon { get; set; }

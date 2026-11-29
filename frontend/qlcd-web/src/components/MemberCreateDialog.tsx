@@ -78,8 +78,8 @@ export default function MemberCreateDialog({
     if (inFlight.current) return;
     const form = new FormData(event.currentTarget);
     const field = (name: string) => String(form.get(name) ?? "").trim();
-    if (!field("hoTen") || !field("maNhanVien")) {
-      setError("Nhập họ và tên và mã nhân viên.");
+    if (!field("hoTen") || !field("soCCCD") || !field("gioiTinh") || !field("trinhDoHocVan")) {
+      setError("Nhập CCCD, họ và tên, chọn giới tính và trình độ học vấn.");
       return;
     }
     if (!isAdultAtJoining(field("ngaySinh"), field("ngayVaoCongDoan"))) {
@@ -88,10 +88,10 @@ export default function MemberCreateDialog({
     }
     const payload: MemberInput = {
       hoTen: field("hoTen"), ngaySinh: field("ngaySinh"), gioiTinh: Number(field("gioiTinh")),
-      soCCCD: field("soCCCD"), maNhanVien: field("maNhanVien"), maToCongDoan: field("maToCongDoan"),
+      soCCCD: field("soCCCD"), maNhanVien: field("maNhanVien") || null, maToCongDoan: field("maToCongDoan"),
       ngayVaoCongDoan: field("ngayVaoCongDoan"), vaiTro: field("vaiTro"), loaiCanBo: field("loaiCanBo"),
       chucVu: field("chucVu") || null, donViCongTac: field("donViCongTac") || null,
-      chucDanhChuyenMon: field("chucDanhChuyenMon") || null, trinhDoHocVan: field("trinhDoHocVan") || null,
+      chucDanhChuyenMon: field("chucDanhChuyenMon") || null, trinhDoHocVan: field("trinhDoHocVan"),
       dienThoai: field("dienThoai") || null, email: field("email") || null, dangVien: form.has("dangVien"),
       ngoaiNgus: languages.map(({ ngoaiNgu, trinhDo, diemSo, ngayCap, donViCap, fileChungChiUrl }) => ({
         ngoaiNgu, trinhDo, diemSo, ngayCap, donViCap: donViCap?.trim() || null, fileChungChiUrl,
@@ -128,25 +128,15 @@ export default function MemberCreateDialog({
     ) : <form onSubmit={submit} className="space-y-5">
       <fieldset disabled={submitting} className="min-w-0 space-y-5">
         <legend className="sr-only">Thông tin hồ sơ đoàn viên</legend>
+        <p className="text-sm text-muted">Hồ sơ bắt buộc: CCCD, họ và tên, giới tính, trình độ học vấn và ngày sinh để kiểm đủ 18 tuổi. Đơn vị tiếp nhận và ngày vào Công đoàn xác lập tư cách thành viên.</p>
         <div className="grid gap-4 text-sm sm:grid-cols-2 [&>label]:space-y-1 [&>label>span]:block">
           <label><span>Họ và tên *</span><input className={control} name="hoTen" required maxLength={100} /></label>
           <label><span>Ngày sinh *</span><input className={control} name="ngaySinh" type="date" required max={today} /></label>
           <label><span>Số CCCD/CMTQĐ *</span><input className={control} name="soCCCD" inputMode="numeric"
             required maxLength={12} pattern="[0-9]{9,12}" title="Nhập từ 9 đến 12 chữ số" /></label>
-          <label><span>Mã nhân viên *</span><input className={control} name="maNhanVien" required maxLength={20} /></label>
-          <div className="space-y-1">
-            <label className="block" htmlFor="member-admission-unit">Đơn vị Công đoàn *</label>
-            <select className={control} id="member-admission-unit" name="maToCongDoan" defaultValue={initialUnit}
-              required aria-describedby="member-admission-note">
-            <option value="">Chọn đơn vị tiếp nhận</option>
-            {units.map(unit => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
-            </select>
-            <p id="member-admission-note" className="text-xs text-muted">
-              Có thể chọn trực tiếp Công đoàn bộ phận đang hoạt động nếu chưa có tổ.
-            </p>
-          </div>
-          <label><span>Ngày vào CĐ *</span><input className={control} name="ngayVaoCongDoan" type="date" required max={today} /></label>
-          <label><span>Giới tính</span><select className={control} name="gioiTinh" defaultValue="1">
+          <label><span>Mã nhân viên</span><input className={control} name="maNhanVien" maxLength={20} /></label>
+          <label><span>Giới tính *</span><select className={control} name="gioiTinh" required defaultValue="">
+            <option value="">Chọn giới tính</option>
             <option value="1">Nam</option><option value="0">Nữ</option><option value="2">Khác</option>
           </select></label>
           <label><span>Loại cán bộ</span><select className={control} name="loaiCanBo" defaultValue="Khac">
@@ -161,12 +151,30 @@ export default function MemberCreateDialog({
           <label><span>Chức vụ</span><input className={control} name="chucVu" /></label>
           <label><span>Đơn vị công tác</span><input className={control} name="donViCongTac" /></label>
           <label><span>Chuyên môn</span><input className={control} name="chucDanhChuyenMon" /></label>
-          <label><span>Trình độ học vấn</span><select className={control} name="trinhDoHocVan">
+          <label><span>Trình độ học vấn *</span><select className={control} name="trinhDoHocVan" required defaultValue="">
             <option value="">Chọn trình độ</option>
             {["Trung cấp", "Cao đẳng", "Đại học", "Thạc sĩ", "Tiến sĩ"].map(level => <option key={level}>{level}</option>)}
           </select></label>
           <label className="flex items-center gap-2 !space-y-0"><input name="dangVien" type="checkbox" /> Là Đảng viên</label>
         </div>
+
+        <fieldset className="min-w-0 space-y-3 border-t border-line pt-4">
+          <legend className="text-sm font-semibold">Thông tin tiếp nhận Công đoàn</legend>
+          <div className="grid gap-4 text-sm sm:grid-cols-2 [&>label]:space-y-1 [&>label>span]:block">
+          <div className="space-y-1">
+            <label className="block" htmlFor="member-admission-unit">Đơn vị Công đoàn *</label>
+            <select className={control} id="member-admission-unit" name="maToCongDoan" defaultValue={initialUnit}
+              required aria-describedby="member-admission-note">
+            <option value="">Chọn đơn vị tiếp nhận</option>
+            {units.map(unit => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
+            </select>
+            <p id="member-admission-note" className="text-xs text-muted">
+              Có thể chọn trực tiếp Công đoàn bộ phận đang hoạt động nếu chưa có tổ.
+            </p>
+          </div>
+          <label><span>Ngày vào CĐ *</span><input className={control} name="ngayVaoCongDoan" type="date" required max={today} /></label>
+          </div>
+        </fieldset>
 
         <section className="space-y-3 border-t border-line pt-4" aria-labelledby="create-member-languages">
           <div className="flex flex-wrap items-center justify-between gap-2">

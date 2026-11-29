@@ -20,7 +20,7 @@ public record CreateUnionMemberCommand : IRequest<Guid>
     public required string HoTen { get; init; }
     public DateTime NgaySinh { get; init; }
     [Range(0, 2)]
-    public int GioiTinh { get; init; }
+    public int GioiTinh { get; init; } = -1;
     public string? QueQuan { get; init; }
     public string? DanToc { get; init; }
     public string? TonGiao { get; init; }
@@ -31,8 +31,8 @@ public record CreateUnionMemberCommand : IRequest<Guid>
     [StringLength(254), EmailAddress]
     public string? Email { get; init; }
     public string? DiaChiLienHe { get; init; }
-    [Required, StringLength(20)]
-    public required string MaNhanVien { get; init; }
+    [StringLength(20)]
+    public string? MaNhanVien { get; init; }
     public QuanHam? CapBacQuanHam { get; init; }
     public string? ChucVu { get; init; }
     public string? ChucDanhChuyenMon { get; init; }
@@ -42,7 +42,8 @@ public record CreateUnionMemberCommand : IRequest<Guid>
     public DateTime NgayVaoCongDoan { get; init; }
     public string? SoTheDoanVien { get; init; }
     [EnumDataType(typeof(VaiTroCongDoan))]
-    public VaiTroCongDoan VaiTro { get; init; }
+    public VaiTroCongDoan VaiTro { get; init; } = VaiTroCongDoan.DoanVien;
+    [Required, StringLength(250)]
     public string? TrinhDoHocVan { get; init; }
     public string? TrinhDoChuyenMon { get; init; }
     public string? HocHam { get; init; }
@@ -130,9 +131,9 @@ public class CreateUnionMemberCommandHandler : IRequestHandler<CreateUnionMember
         }
 
         var identityNumber = request.SoCCCD.Trim();
-        var employeeNumber = request.MaNhanVien.Trim();
+        var employeeNumber = string.IsNullOrWhiteSpace(request.MaNhanVien) ? null : request.MaNhanVien.Trim();
         if (await _context.DoanViens.IgnoreQueryFilters().AnyAsync(
-            member => member.SoCCCD == identityNumber || member.MaNhanVien == employeeNumber, cancellationToken))
+            member => member.SoCCCD == identityNumber || (employeeNumber != null && member.MaNhanVien == employeeNumber), cancellationToken))
             throw new DuplicateMemberException();
 
         var newMember = new DoanVien
@@ -157,7 +158,7 @@ public class CreateUnionMemberCommandHandler : IRequestHandler<CreateUnionMember
             NgayVaoCongDoan = request.NgayVaoCongDoan,
             SoTheDoanVien = request.SoTheDoanVien,
             VaiTro = request.VaiTro,
-            TrinhDoHocVan = request.TrinhDoHocVan,
+            TrinhDoHocVan = request.TrinhDoHocVan?.Trim(),
             TrinhDoChuyenMon = request.TrinhDoChuyenMon,
             HocHam = request.HocHam,
             HocVi = request.HocVi,

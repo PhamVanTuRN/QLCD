@@ -17,7 +17,7 @@ Tài liệu này tổng hợp toàn bộ các quy tắc ràng buộc logic nghi�
 
 
 ## 2. Ràng buộc về Đoàn viên & Biến động (BR_MEM)
-* **BR_MEM_01 (Trùng lặp CCCD/Mã NV)**: Số CCCD/CMTQĐ và Mã nhân viên của đoàn viên phải là duy nhất trên toàn bộ hệ thống.
+* **BR_MEM_01 (Hồ sơ và định danh)**: Bắt buộc CCCD/CMTQĐ, họ tên, giới tính chọn tường minh, trình độ học vấn và ngày sinh để kiểm đủ 18 tuổi khi vào Công đoàn. CCCD/CMTQĐ duy nhất toàn hệ thống. Mã nhân viên tùy chọn, rỗng/whitespace lưu null; nếu nhập tối đa 20 ký tự và duy nhất, kể cả hồ sơ lưu trữ. Không tự sinh mã. Không điền học vấn giả vào dữ liệu cũ; cập nhật hồ sơ phải bổ sung học vấn còn thiếu.
 * **BR_MEM_02 (Vào Công đoàn)**: Ngày vào Công đoàn không được lớn hơn ngày hiện tại.
 * **BR_MEM_03 (Phân bổ đoàn viên)**: Khi thêm hồ sơ, chọn tổ công đoàn đang hoạt động (trực thuộc CĐCS hoặc CĐBP) hoặc chọn trực tiếp CĐBP đang hoạt động chưa có tổ. Tổ đã ngừng hoạt động vẫn được tính nếu còn trong cơ cấu. Hồ sơ tiếp nhận trực tiếp trước đó tiếp tục thuộc CĐBP sau khi lập tổ. Dùng chức năng chuyển sinh hoạt nếu cần đưa đoàn viên về tổ.
 * **BR_MEM_04 (Transaction Chuyển sinh hoạt)**: Thao tác chuyển đoàn viên giữa các đơn vị bắt buộc phải nằm trong một Database Transaction để đảm bảo tính toàn vẹn số liệu thống kê.

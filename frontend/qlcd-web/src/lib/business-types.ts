@@ -121,7 +121,7 @@ export interface MemberLanguageInput {
 
 export interface MemberInput {
   hoTen: string;
-  maNhanVien: string;
+  maNhanVien: string | null;
   soCCCD: string;
   ngaySinh: string;
   gioiTinh: number;
@@ -135,7 +135,7 @@ export interface MemberInput {
   chucVu?: string | null;
   donViCongTac?: string | null;
   chucDanhChuyenMon?: string | null;
-  trinhDoHocVan?: string | null;
+  trinhDoHocVan: string;
   dienThoai?: string | null;
   danToc?: string | null;
   tonGiao?: string | null;
@@ -158,7 +158,8 @@ type MemberDetailFields = {
   ghiChu: string | null;
 };
 
-export type MemberDetailDto = Omit<MemberInput, "ngoaiNgus"> & MemberDetailFields & {
+export type MemberDetailDto = Omit<MemberInput, "ngoaiNgus" | "trinhDoHocVan"> & MemberDetailFields & {
+  trinhDoHocVan: string | null;
   ngoaiNgus: (MemberLanguageInput & { id: string })[];
   lichSuBienDong: {
     id: string;

@@ -19,7 +19,7 @@ public record UpdateUnionMemberCommand : IRequest<bool>
     public required string HoTen { get; init; }
     public DateTime NgaySinh { get; init; }
     [Range(0, 2)]
-    public int GioiTinh { get; init; }
+    public int GioiTinh { get; init; } = -1;
     public string? QueQuan { get; init; }
     public string? DanToc { get; init; }
     public string? TonGiao { get; init; }
@@ -30,8 +30,8 @@ public record UpdateUnionMemberCommand : IRequest<bool>
     [StringLength(254), EmailAddress]
     public string? Email { get; init; }
     public string? DiaChiLienHe { get; init; }
-    [Required, StringLength(20)]
-    public required string MaNhanVien { get; init; }
+    [StringLength(20)]
+    public string? MaNhanVien { get; init; }
     public QuanHam? CapBacQuanHam { get; init; }
     public string? ChucVu { get; init; }
     public string? ChucDanhChuyenMon { get; init; }
@@ -42,6 +42,7 @@ public record UpdateUnionMemberCommand : IRequest<bool>
     public string? SoTheDoanVien { get; init; }
     [EnumDataType(typeof(VaiTroCongDoan))]
     public VaiTroCongDoan VaiTro { get; init; }
+    [Required, StringLength(250)]
     public string? TrinhDoHocVan { get; init; }
     public string? TrinhDoChuyenMon { get; init; }
     public string? HocHam { get; init; }
@@ -115,8 +116,9 @@ public class UpdateUnionMemberCommandHandler : IRequestHandler<UpdateUnionMember
             throw new ArgumentException("Số CCCD/CMTQĐ đã bị trùng với đoàn viên khác.");
         }
 
+        var employeeNumber = string.IsNullOrWhiteSpace(request.MaNhanVien) ? null : request.MaNhanVien.Trim();
         // Kiểm tra trùng Mã NV
-        var existsMaNv = await _context.DoanViens.AnyAsync(d => d.MaNhanVien == request.MaNhanVien && d.Id != request.Id, cancellationToken);
+        var existsMaNv = employeeNumber != null && await _context.DoanViens.IgnoreQueryFilters().AnyAsync(d => d.MaNhanVien == employeeNumber && d.Id != request.Id, cancellationToken);
         if (existsMaNv)
         {
             throw new ArgumentException("Mã nhân viên đã bị trùng với đoàn viên khác.");
@@ -140,7 +142,7 @@ public class UpdateUnionMemberCommandHandler : IRequestHandler<UpdateUnionMember
         member.DienThoai = request.DienThoai;
         member.Email = request.Email;
         member.DiaChiLienHe = request.DiaChiLienHe;
-        member.MaNhanVien = request.MaNhanVien;
+        member.MaNhanVien = employeeNumber;
         member.CapBacQuanHam = request.CapBacQuanHam;
         member.ChucVu = request.ChucVu;
         member.ChucDanhChuyenMon = request.ChucDanhChuyenMon;
@@ -149,7 +151,7 @@ public class UpdateUnionMemberCommandHandler : IRequestHandler<UpdateUnionMember
         member.NgayVaoCongDoan = request.NgayVaoCongDoan;
         member.SoTheDoanVien = request.SoTheDoanVien;
         member.VaiTro = request.VaiTro;
-        member.TrinhDoHocVan = request.TrinhDoHocVan;
+        member.TrinhDoHocVan = request.TrinhDoHocVan?.Trim();
         member.TrinhDoChuyenMon = request.TrinhDoChuyenMon;
         member.HocHam = request.HocHam;
         member.HocVi = request.HocVi;

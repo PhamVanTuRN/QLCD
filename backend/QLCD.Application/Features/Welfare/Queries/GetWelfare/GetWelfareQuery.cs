@@ -74,7 +74,7 @@ public class GetWelfareQueryHandler : IRequestHandler<GetWelfareQuery, List<Welf
         {
             query = query.Where(w => 
                 (w.DoanVien != null && w.DoanVien.MaToCongDoan == w.DonViId && w.DoanVien.HoTen.ToLower().Contains(search)) ||
-                (w.DoanVien != null && w.DoanVien.MaToCongDoan == w.DonViId && w.DoanVien.MaNhanVien.ToLower().Contains(search)) ||
+                (w.DoanVien != null && w.DoanVien.MaToCongDoan == w.DonViId && (w.DoanVien.MaNhanVien != null && w.DoanVien.MaNhanVien.ToLower().Contains(search))) ||
                 w.LyDo.ToLower().Contains(search));
         }
 

@@ -27,7 +27,7 @@ public class UnionMemberDetailDto
     public string? Email { get; set; }
     public string? DiaChiLienHe { get; set; }
     public string? AnhDaiDienUrl { get; set; }
-    public required string MaNhanVien { get; set; }
+    public string? MaNhanVien { get; set; }
     public QuanHam? CapBacQuanHam { get; set; }
     public string? ChucVu { get; set; }
     public string? ChucDanhChuyenMon { get; set; }

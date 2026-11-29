@@ -177,7 +177,7 @@ try {
     report.flows.push("Create an empty department and teams at both levels; parent deactivation is disabled without cascading");
   }
   const member = await post("/union-members", {
-    hoTen: "Đoàn viên thử nghiệm", ngaySinh: "1990-01-01", gioiTinh: 0, soCCCD: "000000000123",
+    trinhDoHocVan: "Đại học", hoTen: "Đoàn viên thử nghiệm", ngaySinh: "1990-01-01", gioiTinh: 0, soCCCD: "000000000123",
     maNhanVien: "FIXTURE01", loaiCanBo: "SiQuan", maToCongDoan: team, ngayVaoCongDoan: "2025-01-01", vaiTro: "DoanVien",
   });
   const accountList = await context.request.get("/api/v1/accounts");
@@ -538,6 +538,12 @@ try {
     await add.getByLabel(/Ngày sinh/).fill("2007-05-11");
     await add.getByLabel(/Số CCCD/).fill("000000000654");
     await add.getByLabel(/Mã nhân viên/).fill("FIXTURE02");
+    assert.equal(await add.getByLabel(/Giới tính/).inputValue(), "");
+    assert.equal(await add.getByLabel(/Giới tính/).evaluate(el => el.required), true);
+    assert.equal(await add.getByLabel(/Trình độ học vấn/).evaluate(el => el.required), true);
+    assert.equal(await add.getByLabel(/Mã nhân viên/).evaluate(el => el.required), false);
+    await add.getByLabel(/Giới tính/).selectOption("2");
+    await add.getByLabel(/Trình độ học vấn/).selectOption("Đại học");
     const teamPicker = add.getByLabel(/Đơn vị Công đoàn/);
     const options = await teamPicker.locator("option").allTextContents();
     assert.ok(options.some(label => label.includes(directTeamName) && label.includes(centralName)));
@@ -758,14 +764,21 @@ try {
     await directAdmission.getByLabel(/Họ và tên/).fill("Đoàn viên sinh hoạt trực tiếp");
     await directAdmission.getByLabel(/Ngày sinh/).fill("1993-02-01");
     await directAdmission.getByLabel(/Số CCCD/).fill("000000000655");
-    await directAdmission.getByLabel(/Mã nhân viên/).fill("FIXTURE03");
+    await directAdmission.getByLabel(/Giới tính/).selectOption("0");
+    await directAdmission.getByLabel(/Trình độ học vấn/).selectOption("Đại học");
     await directAdmission.getByLabel(/Ngày vào CĐ/).fill("2025-05-10");
     await directAdmission.getByRole("button", { name: "Xác nhận thêm đoàn viên" }).click();
-    const directRow = page.getByRole("row").filter({ hasText: "FIXTURE03" });
+    const directRow = page.getByRole("row").filter({ hasText: "Đoàn viên sinh hoạt trực tiếp" });
     await directRow.getByText(emptyDepartmentName, { exact: true }).waitFor();
     await page.getByRole("link", { name: "Xem hồ sơ vừa thêm" }).click();
     await page.getByRole("heading", { name: "Đoàn viên sinh hoạt trực tiếp" }).waitFor();
     await page.getByText(emptyDepartmentName, { exact: true }).first().waitFor();
+    await page.getByRole("button", { name: /Chỉnh sửa$/, exact: false }).click();
+    const optionalEdit = page.locator("main form");
+    assert.equal(await optionalEdit.getByLabel(/Mã nhân viên/).inputValue(), "");
+    await optionalEdit.getByRole("button", { name: "Lưu thay đổi" }).click();
+    await optionalEdit.waitFor({ state: "hidden" });
+    report.flows.push("Member without employee code is created, read and edited through real API");
     report.flows.push("Department account admits a member directly before creating a team");
 
     await page.getByRole("link", { name: "Bảo mật tài khoản" }).click();

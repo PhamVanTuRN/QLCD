@@ -29,6 +29,8 @@ Ngày dự kiến chỉ là điều kiện không hoàn tất trước ngày đ�
 
 ## Dữ liệu, quân số và đồng thời
 
+Tiếp nhận mới giữ ngày sinh bắt buộc và kiểm đủ 18 tuổi, cùng đơn vị tiếp nhận/ngày vào Công đoàn bắt buộc; không tạo nhân sự chưa có tư cách bằng biểu mẫu này. Bắt buộc thêm CCCD, họ tên, giới tính chọn rõ ràng và học vấn ở UI/backend. Mã nhân viên tùy chọn, không phải khóa hồ sơ: null/rỗng được lưu null; mã có giá trị tối đa 20 ký tự và duy nhất. Tham chiếu nghiệp vụ vẫn dùng GUID thành viên. Các luồng chuyển và lịch sử phải đọc được hồ sơ không mã; không tạo mã giả hoặc sửa dữ liệu cũ hàng loạt.
+
 - Nguồn và định danh thành viên lấy từ server. Một yêu cầu mở trên mỗi thành viên, kể cả nháp và trả lại; terminal mới giải phóng xung đột. Bản nháp được hủy thay vì xóa để giữ lịch sử.
 - PendingApproval/PendingReception không đổi `MaToCongDoan`, `TrangThai`, chức vụ hoặc quân số. Đang chuyển là tập con active. Khi tiếp nhận, cùng ID chuyển về đích; ngừng/ra ngoài đổi trạng thái sau phê duyệt. Khôi phục ở đơn vị khác vẫn chờ tiếp nhận.
 - Hoàn tất dùng transaction Serializable trên SQL Server, khóa ứng dụng theo member ID trong transaction, GUID Version làm optimistic concurrency và unique filtered index cho yêu cầu mở/giai đoạn đang mở. Kiểm lại trạng thái nguồn/đích và vị trí thành viên trước ghi. Thất bại rollback hồ sơ, yêu cầu, giai đoạn, chức vụ, lịch sử, audit và thông báo.

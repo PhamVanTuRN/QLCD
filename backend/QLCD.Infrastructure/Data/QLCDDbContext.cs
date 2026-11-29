@@ -71,11 +71,11 @@ public class QLCDDbContext : DbContext, IQLCDDbContext
         modelBuilder.Entity<DoanVien>(entity =>
         {
             entity.HasIndex(e => e.SoCCCD).IsUnique();
-            entity.HasIndex(e => e.MaNhanVien).IsUnique();
+            entity.HasIndex(e => e.MaNhanVien).IsUnique().HasFilter("[MaNhanVien] IS NOT NULL");
             
             entity.Property(e => e.HoTen).HasMaxLength(100).IsRequired();
             entity.Property(e => e.SoCCCD).HasMaxLength(12).IsRequired();
-            entity.Property(e => e.MaNhanVien).HasMaxLength(20).IsRequired();
+            entity.Property(e => e.MaNhanVien).HasMaxLength(20).IsRequired(false);
             entity.Property(e => e.MaToCongDoan).IsConcurrencyToken();
             entity.Property(e => e.TrangThai).IsConcurrencyToken();
             entity.Property(e => e.VaiTro).IsConcurrencyToken();

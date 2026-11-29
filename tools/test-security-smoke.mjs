@@ -148,9 +148,17 @@ try {
   const memberPath = "/api/v1/union-members";
   const memberInput = {
     hoTen: "Fixture member", soCCCD: "000000007890", maNhanVien: "SMOKE7890",
-    ngaySinh: "1990-01-01", ngayVaoCongDoan: "2024-01-01", gioiTinh: 1,
+    trinhDoHocVan: "Đại học", ngaySinh: "1990-01-01", ngayVaoCongDoan: "2024-01-01", gioiTinh: 1,
     maToCongDoan: sourceTeam.data, vaiTro: "DoanVien", loaiCanBo: "SiQuan"
   };
+  const { gioiTinh: omittedGender, ...withoutGender } = memberInput;
+  assert.equal(omittedGender, 1);
+  await central.json(memberPath, withoutGender, 400);
+  await central.json(memberPath, { ...memberInput, trinhDoHocVan: " " }, 400);
+  const optionalCodeInput = { ...memberInput, soCCCD: "000000007894", maNhanVien: null };
+  const optionalCodeMember = await central.json(memberPath, optionalCodeInput, 200);
+  const optionalDetail = (await (await central.request(`${memberPath}/${optionalCodeMember.data}`)).json()).data;
+  assert.equal(optionalDetail.maNhanVien, null);
   const underage = await central.json(memberPath, { ...memberInput, ngaySinh: "2006-01-02" }, 400);
   assert.match(underage.message, /đủ 18 tuổi/);
   const future = await central.json(memberPath, { ...memberInput, ngayVaoCongDoan: "2100-01-01" }, 400);

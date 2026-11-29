@@ -25,7 +25,7 @@ const token = 'TiếngViệtCóDấu_'.repeat(12);
 const id = n => `00000000-0000-4000-8000-${String(n + 1).padStart(12, '0')}`;
 const row = n => ({
   id: id(n), hoTen: `${n + 1}. ${long}`, username: `tcd_thu_nghiem_${n + 1}`, vaiTro: 'DoanVien', trangThai: 'DangSinhHoat',
-  maNhanVien: `UI${n + 1}`, soCCCD: null, gioiTinh: 'Nam', ngaySinh: '1990-01-01',
+  maNhanVien: n % 3 ? `UI${n + 1}` : null, soCCCD: null, gioiTinh: 'Nam', ngaySinh: '1990-01-01',
   tenToCongDoan: long, tenCDBP: long, tenDonVi: long, donViTen: long, chucVu: token, donViCongTac: long,
   maToCongDoan: id(830), donViId: id(830), doanVienId: id(n), loaiCanBo: 'SiQuan', ngayVaoCongDoan: '2025-01-01',
   tenHoatDong: `${n + 1}. ${long}`, loaiHoatDong: 'PHONG_TRAO', tuNgay: '2026-01-01', denNgay: '2026-12-31',

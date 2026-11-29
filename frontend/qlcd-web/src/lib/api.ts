@@ -288,7 +288,7 @@ export interface UnionMemberDto {
   hasPendingChange?: boolean;
   id: string;
   hoTen: string;
-  maNhanVien: string;
+  maNhanVien: string | null;
   soCCCD: string;
   ngaySinh: string;
   gioiTinh: number;

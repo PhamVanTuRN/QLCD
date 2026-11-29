@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test:browser": "node tests/browser.mjs",
+    "test:hydration": "node tests/hydration.mjs",
     "test:ui": "node tests/ui-quality.mjs",
     "test:member-lifecycle": "node tests/member-lifecycle.mjs"
   },

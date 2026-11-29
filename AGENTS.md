@@ -60,4 +60,6 @@ Mọi tác vụ giao diện tuân thủ [Design System và UI/UX Quality Gate](d
 
 ## Biến động thành viên
 
+Khi thêm đoàn viên, hồ sơ bắt buộc CCCD, họ tên, giới tính chọn tường minh, trình độ học vấn và ngày sinh để kiểm đủ 18 tuổi khi vào Công đoàn. Đơn vị tiếp nhận và ngày vào Công đoàn là thông tin tư cách thành viên bắt buộc riêng. Mã nhân viên tùy chọn: rỗng/whitespace lưu null, không tự sinh mã; mã có giá trị tối đa 20 ký tự và duy nhất kể cả hồ sơ lưu trữ. Giữ dữ liệu cũ, không backfill học vấn hay mã giả; khi sửa hồ sơ phải bổ sung học vấn nếu thiếu. Giữ quy trình chuyển/ngừng/khôi phục và kiểm phạm vi hiện hành.
+
 Dùng [member-lifecycle-management](.agents/skills/member-lifecycle-management/SKILL.md) và [quy trình/ma trận quyền](docs/business/MEMBER_LIFECYCLE.md) khi sửa thành viên, chuyển/ngừng/khôi phục, phê duyệt, quân số hoặc lịch sử. Một nhân sự có một hồ sơ; tư cách độc lập theo tổ chức (hiện mới bật adapter Union). Biến động quan trọng đi qua phê duyệt; chuyển nội bộ chỉ hoàn tất khi đích tiếp nhận. Không đổi quân số trước hoàn tất, không nhân bản hồ sơ, không đổi đơn vị phát sinh của lịch sử/chứng từ hoặc chuyển quyền tài khoản theo người. Giữ kiểm quyền backend, transaction, idempotency và test race/rollback; không dùng SQL hay API v1 để bỏ qua quy trình. Chính sách này thay hành vi chuyển tức thời cũ.

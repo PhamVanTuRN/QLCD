@@ -18,8 +18,13 @@ public class CreateUnionMemberCommandValidator : AbstractValidator<CreateUnionMe
             .Matches(@"^[0-9]{9,12}$").WithMessage("Số CCCD/CMTQĐ phải từ 9 đến 12 chữ số.");
 
         RuleFor(v => v.MaNhanVien)
-            .NotEmpty().WithMessage("Mã nhân viên không được để trống.")
             .MaximumLength(20).WithMessage("Mã nhân viên không được quá 20 ký tự.");
+
+        RuleFor(v => v.TrinhDoHocVan).NotEmpty().MaximumLength(250).WithMessage("Nhập trình độ học vấn (tối đa 250 ký tự).");
+
+        RuleFor(v => v.TrinhDoHocVan).NotEmpty().MaximumLength(250);
+        RuleFor(v => v.GioiTinh).InclusiveBetween(0, 2).WithMessage("Chọn giới tính.");
+        RuleFor(v => v.TrinhDoHocVan).NotEmpty().MaximumLength(250).WithMessage("Nhập trình độ học vấn (tối đa 250 ký tự).");
 
         RuleFor(v => v.MaToCongDoan)
             .NotEmpty().WithMessage("Chọn đơn vị tiếp nhận đoàn viên.");

@@ -243,7 +243,6 @@ namespace QLCD.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("MaNhanVien")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -321,7 +320,8 @@ namespace QLCD.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("MaNhanVien")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[MaNhanVien] IS NOT NULL");
 
                     b.HasIndex("MaToCongDoan");
 

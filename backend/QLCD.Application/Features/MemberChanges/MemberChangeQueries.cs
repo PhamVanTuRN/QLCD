@@ -63,7 +63,7 @@ public sealed class MemberChangeQueryHandler(IQLCDDbContext db, IOrganizationSco
             if (user.Role == SecurityRoles.Department && allowed is not null) query = query.Where(r => allowed.Contains(r.DestinationUnitId!.Value));
             else query = query.Where(r => r.DestinationUnitId == user.OrganizationId);
         }
-        if (search is not null) query = query.Where(r => db.DoanViens.Any(m => m.Id == r.MemberId && (m.HoTen.ToLower().Contains(search) || m.MaNhanVien.ToLower().Contains(search))) || r.Reason.ToLower().Contains(search));
+        if (search is not null) query = query.Where(r => db.DoanViens.Any(m => m.Id == r.MemberId && (m.HoTen.ToLower().Contains(search) || (m.MaNhanVien != null && m.MaNhanVien.ToLower().Contains(search)))) || r.Reason.ToLower().Contains(search));
         var totalCount = await query.CountAsync(ct);
         var items = await Project(query.OrderByDescending(r => r.CreatedDate).ThenBy(r => r.Id).Skip(offset).Take(q.PageSize)).ToListAsync(ct);
         return new { items, totalCount, page = q.Page, pageSize = q.PageSize, counts };

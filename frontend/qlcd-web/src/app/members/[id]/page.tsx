@@ -228,7 +228,7 @@ function MemberDetail({ member, catalogs, showAlert, reload }: {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
-    if (!formData.hoTen || !formData.soCCCD || !formData.maNhanVien || !formData.maToCongDoan) {
+    if (!formData.hoTen || !formData.soCCCD || !formData.maToCongDoan || !formData.trinhDoHocVan.trim()) {
       showAlert("error", "Vui lòng nhập đầy đủ các trường thông tin bắt buộc (*)");
       return;
     }
@@ -239,6 +239,7 @@ function MemberDetail({ member, catalogs, showAlert, reload }: {
         id,
         ...formData,
         email: formData.email.trim() || null,
+        maNhanVien: formData.maNhanVien.trim() || null,
         capBacQuanHam: member.capBacQuanHam,
         gioiTinh: Number(formData.gioiTinh),
         loaiCanBo: mapLoaiCanBoEnumToString(Number(formData.loaiCanBo)),
@@ -344,7 +345,7 @@ function MemberDetail({ member, catalogs, showAlert, reload }: {
             </div>
             <div>
               <h1 className="break-words text-lg font-bold text-ink">{member.hoTen}</h1>
-              <p className="text-xs text-muted mt-1">Mã NV: {member.maNhanVien} • {member.gioiTinh === 0 ? "Nữ" : "Nam"}</p>
+              <p className="text-xs text-muted mt-1">Mã NV: {member.maNhanVien || "—"} • {member.gioiTinh === 0 ? "Nữ" : member.gioiTinh === 1 ? "Nam" : "Khác"}</p>
               <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold mt-2.5 border ${
                 member.trangThai === "DangSinhHoat"
                   ? "bg-brand-soft text-brand border-brand-line"
@@ -548,12 +549,12 @@ function MemberDetail({ member, catalogs, showAlert, reload }: {
               />
             </div>
             <div>
-              <label htmlFor="members--id--field-5" className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1.5">Mã nhân viên *</label>
+              <label htmlFor="members--id--field-5" className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1.5">Mã nhân viên</label>
               <input id="members--id--field-5"
                 type="text"
                 value={formData.maNhanVien}
                 onChange={(e) => setFormData({ ...formData, maNhanVien: e.target.value })}
-                required
+                maxLength={20}
                 className="w-full bg-surface border border-line rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:border-brand"
               />
             </div>
@@ -711,11 +712,12 @@ function MemberDetail({ member, catalogs, showAlert, reload }: {
 
             {/* Academic Info */}
             <div>
-              <label htmlFor="members--id--field-20" className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1.5">Trình độ học vấn</label>
+              <label htmlFor="members--id--field-20" className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1.5">Trình độ học vấn *</label>
               <input id="members--id--field-20"
                 type="text"
                 value={formData.trinhDoHocVan}
                 onChange={(e) => setFormData({ ...formData, trinhDoHocVan: e.target.value })}
+                required maxLength={250}
                 className="w-full bg-surface border border-line rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:border-brand"
               />
             </div>

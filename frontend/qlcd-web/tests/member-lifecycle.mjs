@@ -43,7 +43,7 @@ try {
   const accounts=(await admin.get('/accounts')).data;
   async function unitActor(id) {const account=accounts.find(a=>a.organizationId===id);const code=(await admin.post(`/accounts/${account.id}/activate`,{identityVerified:true})).data.activationCode;return newActor(account.username,code);}
   const source=await unitActor(sourceId), approver=await unitActor(rootId), target=await unitActor(targetId);
-  const memberId=(await admin.post('/union-members',{hoTen:'Đoàn viên biến động tổng hợp',ngaySinh:'1990-01-01',gioiTinh:1,soCCCD:'000000009901',maNhanVien:'LIFECYCLE01',loaiCanBo:'SiQuan',maToCongDoan:sourceId,ngayVaoCongDoan:'2025-01-01',vaiTro:'ToTruong'})).data;
+  const memberId=(await admin.post('/union-members',{trinhDoHocVan:'Đại học',hoTen:'Đoàn viên biến động tổng hợp',ngaySinh:'1990-01-01',gioiTinh:1,soCCCD:'000000009901',maNhanVien:'LIFECYCLE01',loaiCanBo:'SiQuan',maToCongDoan:sourceId,ngayVaoCongDoan:'2025-01-01',vaiTro:'ToTruong'})).data;
   failurePage=source.page;
   const options=await source.get('/member-changes/destinations');
   assert.ok(options.data.some(u=>u.id===targetId),'Target must be available in directory');

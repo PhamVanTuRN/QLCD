@@ -78,7 +78,7 @@ public class GetInitiativesQueryHandler : IRequestHandler<GetInitiativesQuery, L
             query = query.Where(i => 
                 i.TenDeTai.ToLower().Contains(search) || 
                 (i.DoanVien != null && i.DoanVien.MaToCongDoan == i.DonViId && i.DoanVien.HoTen.ToLower().Contains(search)) ||
-                (i.DoanVien != null && i.DoanVien.MaToCongDoan == i.DonViId && i.DoanVien.MaNhanVien.ToLower().Contains(search)) ||
+                (i.DoanVien != null && i.DoanVien.MaToCongDoan == i.DonViId && (i.DoanVien.MaNhanVien != null && i.DoanVien.MaNhanVien.ToLower().Contains(search))) ||
                 i.LinhVuc.ToLower().Contains(search));
         }
 

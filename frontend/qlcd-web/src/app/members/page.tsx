@@ -191,11 +191,11 @@ export default function MembersList() {
                     </Link>
                     <div className="text-[10px] text-muted mt-0.5">
                       {m.dangVien && <span className="text-danger mr-2">★ Đảng viên</span>}
-                      {m.gioiTinh === 0 ? "Nữ" : "Nam"}
+                      {m.gioiTinh === 0 ? "Nữ" : m.gioiTinh === 1 ? "Nam" : "Khác"}
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <div>{m.maNhanVien}</div>
+                    <div>{m.maNhanVien || "—"}</div>
                     <div className="text-[10px] text-muted">{m.soCCCD}</div>
                   </td>
                   <td className="px-6 py-4 text-muted font-semibold">{m.tenToCongDoan}</td>

@@ -27,7 +27,7 @@ public class UnionMemberDto
     public bool HasPendingChange { get; set; }
     public Guid Id { get; set; }
     public string HoTen { get; set; } = "";
-    public string MaNhanVien { get; set; } = "";
+    public string? MaNhanVien { get; set; }
     public string SoCCCD { get; set; } = "";
     public DateTime NgaySinh { get; set; }
     public int GioiTinh { get; set; }
@@ -82,7 +82,7 @@ public class GetUnionMembersQueryHandler : IRequestHandler<GetUnionMembersQuery,
         {
             query = query.Where(d =>
                 d.HoTen.ToLower().Contains(search) ||
-                d.MaNhanVien.ToLower().Contains(search));
+                (d.MaNhanVien != null && d.MaNhanVien.ToLower().Contains(search)));
         }
 
         // Filter by Tổ Công đoàn
