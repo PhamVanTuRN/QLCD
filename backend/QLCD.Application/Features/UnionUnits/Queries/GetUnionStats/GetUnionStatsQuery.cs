@@ -110,7 +110,7 @@ public class GetUnionStatsQueryHandler : IRequestHandler<GetUnionStatsQuery, Uni
             })
             .ToListAsync(cancellationToken);
 
-        var activeMembers = allMembers.Where(d => d.TrangThai == TrangThaiDoanVien.DangSinhHoat).ToList();
+        var activeMembers = allMembers.Where(d => (d.TrangThai == TrangThaiDoanVien.DangSinhHoat || d.TrangThai == TrangThaiDoanVien.KhoiPhuc)).ToList();
         var totalActive = activeMembers.Count;
 
         // 4. Lấy dữ liệu Biến động (lọc theo tháng và scope)

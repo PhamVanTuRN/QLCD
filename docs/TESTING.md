@@ -28,3 +28,11 @@ QR trong kiểm thử trình duyệt dùng TOTP sinh từ khóa thử nghiệm. 
 `npm run test:ui` trong frontend chạy Next production trên port loopback ngẫu nhiên và Chromium với API mock chỉ trong Playwright. Không có endpoint seed trong ứng dụng, không kết nối hoặc ghi database. Fixture sinh từng trang cho tổng 0/1/7/20/50/100/500/1.000/10.000 bản ghi; chạy lại tự tạo fixture và đóng process/context sau cùng. Báo cáo và ảnh tổng hợp ở `artifacts/ui-quality/after`; xóa riêng thư mục này để dọn bằng chứng. `node tests/ui-quality.mjs --before` chỉ thu đường cơ sở trên bundle đã build, không dùng thay gate sau sửa.
 
 Bộ này đo giới hạn DOM, phân trang, hai trục cuộn, header sticky, pager ngoài vùng cuộn, overflow, các viewport desktop/mobile, reflow tương đương zoom, trạng thái lỗi/thử lại, dialog và axe. Mock chứng minh hiển thị và tham số request; `test:browser` tiếp tục chứng minh API thật/CSRF/OTP và nghiệp vụ trên InMemory cô lập. Chưa thay thế kiểm SQL, kiểm tải đồng thời, memory profiling hoặc zoom trình duyệt thật. Đặt `QLCD_CHROMIUM_PATH` khi cần Chrome đã cài. CI chạy cả hai bộ và giữ ảnh/báo cáo.
+
+## Hồi quy biến động thành viên
+
+`dotnet test backend/QLCD.sln --filter FullyQualifiedName~MemberChangeTests` chạy fixture tổng hợp. Đặt `QLCD_TEST_LIFECYCLE_SQL_CONNECTION` tới SQL Server kiểm thử để toàn bộ nhóm dùng database tên `QLCD_Test_Lifecycle_*` riêng cho từng ca rồi tự dọn; có diễn tập schema trước migration, nâng dữ liệu cũ, áp lặp, hai người tiếp nhận và rollback sau SaveChanges. Không dùng connection của database thật.
+
+`npm run test:member-lifecycle` trong frontend chạy API Testing InMemory + Next production qua ingress loopback, tạo các tài khoản tổng hợp, xác thực OTP/CSRF thật, lập/gửi/duyệt/tiếp nhận qua trình duyệt, kiểm quyền cũ/mới, PDF, inbox, số liệu, idempotency và responsive/axe. Ảnh/JSON ở `artifacts/member-lifecycle`; script dọn process/storage riêng. `QLCD_TEST_API_DLL` hỗ trợ DLL kiểm thử build ra thư mục riêng. UI quality bổ sung trang member-changes với dữ liệu theo trang; mock chỉ chứng minh hiển thị. Giữ test:browser và HTTP smoke cũ, cập nhật kỳ vọng route transfer nay gửi đề nghị thay vì chuyển tức thời.
+
+`DecimalValidationCultureTests` giữ giới hạn tiền với ParseLimitsInInvariantCulture và kiểm vi-VN/de-DE/en-US; không nới min/max để vượt lỗi 400 do locale.

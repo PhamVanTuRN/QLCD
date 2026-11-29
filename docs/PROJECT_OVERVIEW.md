@@ -1,6 +1,6 @@
 # Kiến trúc, dữ liệu và quyền hiện hành
 
-QLCD phục vụ quản trị viên và cán bộ công đoàn. Cây tổ chức có một CĐCS, các CĐBP và các tổ. Một tổ có thể trực thuộc CĐCS hoặc CĐBP. Có thể tiếp nhận đoàn viên tại tổ đang hoạt động hoặc tại CĐBP đang hoạt động chưa có tổ. Khi cần chuyển đoàn viên về tổ đang hoạt động, dùng chức năng chuyển sinh hoạt. [Quy tắc nghiệp vụ](03-Business-Rules.md)
+QLCD phục vụ quản trị viên và cán bộ công đoàn. Cây tổ chức có một CĐCS, các CĐBP và các tổ. Một tổ có thể trực thuộc CĐCS hoặc CĐBP. Có thể tiếp nhận đoàn viên tại tổ đang hoạt động hoặc tại CĐBP đang hoạt động chưa có tổ. Khi chuyển sinh hoạt, dùng đề nghị có phê duyệt và tiếp nhận; chưa hoàn tất thì giữ nguyên quân số. [Quy trình biến động](business/MEMBER_LIFECYCLE.md). [Quy tắc nghiệp vụ](03-Business-Rules.md)
 
 | Thành phần | Công nghệ và trách nhiệm |
 | --- | --- |
@@ -19,6 +19,7 @@ Trình duyệt dùng cookie phiên HttpOnly cùng origin. ASP.NET Core đối ch
 | --- | --- | --- |
 | `/login`, `/account-security` | `/auth/*` | Lần đầu gửi mật khẩu và mã kích hoạt cùng lúc, rồi quét QR và nhập OTP. Các lần sau dùng mật khẩu và OTP. Đổi mật khẩu và khôi phục Authenticator là các thao tác riêng. |
 | `/`, `/organizations` | `/union-units/tree`, `/union-units/stats` | Thống kê trong phạm vi quản lý, cây phân cấp và quản lý đơn vị. |
+| `/member-changes` | `/member-changes/*` | Đề nghị/phê duyệt/tiếp nhận, ngừng/khôi phục/chuyển ra ngoài, thông báo và báo cáo; adapter Union. |
 | `/members`, `/members/[id]` | `/union-members`, `/union-members/{id}/transfer` | Tìm kiếm, phân trang, chỉnh hồ sơ, ngoại ngữ và 50 biến động mới nhất trong phạm vi. |
 | `/activities`, `/finance`, `/welfare`, `/initiatives`, `/emulations` | Endpoint cùng tên | Danh sách, bộ lọc và thao tác nghiệp vụ theo quyền. |
 | `/quality` | `GET /emulations/summary?nam=2026` | Hồ sơ theo năm, trạng thái và xếp loại đã được đánh giá. |

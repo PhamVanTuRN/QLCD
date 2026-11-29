@@ -1,5 +1,6 @@
 "use client";
 
+import MemberHistoricalRecords from "@/components/MemberHistoricalRecords";
 import useConfirmation from "@/components/useConfirmation";
 
 import { useState, useCallback, use } from "react";
@@ -145,9 +146,9 @@ function MemberDetail({ member, catalogs, showAlert, reload }: {
   const { user } = useAuth();
   const router = useRouter();
   const search = useSearchParams();
-  const [isEditing, setIsEditing] = useState(search.get("edit") === "true");
+  const [isEditing, setIsEditing] = useState(search.get("edit") === "true" && member.trangThai !== "ChuyenDi");
   const [submitting, setSubmitting] = useState(false);
-  const canDelete = user?.role === "ADMIN" || user?.role === "CDCS";
+  const canDelete = (user?.role === "ADMIN" || user?.role === "CDCS") && member.trangThai !== "ChuyenDi";
   const [languagesList, levelsList] = catalogs ?? [[], []];
 
   function makeDraft(data: MemberDetailDto) {
@@ -275,7 +276,7 @@ function MemberDetail({ member, catalogs, showAlert, reload }: {
         <div className="flex items-center gap-2 text-xs text-muted">
           <Link href="/members" className="hover:text-ink transition-all">Quản lý Đoàn viên</Link>
           <span>/</span>
-          <span className="text-ink">Hồ sơ chi tiết</span>
+          <Link href={`/member-changes?memberId=${member.id}`} className="text-brand underline">Biến động và lịch sử</Link>
         </div>
         <div className="flex gap-2">
           <Link
@@ -286,12 +287,12 @@ function MemberDetail({ member, catalogs, showAlert, reload }: {
           </Link>
           {!isEditing ? (
             <>
-              <button
+              {member.trangThai !== "ChuyenDi" && <button
                 onClick={() => { setFormData(makeDraft(member)); setIsEditing(true); }}
                 className="bg-brand hover:bg-brand-hover text-white px-5 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-brand-strong/20 transition-all"
               >
                 📝 Chỉnh sửa
-              </button>
+              </button>}
               {canDelete && (
               <button
                 onClick={handleDelete}
@@ -682,7 +683,7 @@ function MemberDetail({ member, catalogs, showAlert, reload }: {
             </div>
             <div>
               <label htmlFor="members--id--field-18" className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1.5">Trạng thái sinh hoạt</label>
-              <select id="members--id--field-18"
+              <select disabled aria-describedby="member-status-workflow" id="members--id--field-18"
                 value={formData.trangThai}
                 onChange={(e) => setFormData({ ...formData, trangThai: Number(e.target.value) })}
                 className="w-full bg-surface border border-line rounded-xl px-3 py-2.5 text-ink focus:outline-none focus:border-brand"
@@ -694,8 +695,10 @@ function MemberDetail({ member, catalogs, showAlert, reload }: {
                 <option value={5}>Tạm dừng</option>
                 <option value={6}>Khôi phục</option>
               </select>
+              <p id="member-status-workflow" className="mt-2 text-sm text-copy">Thay đổi trạng thái qua <Link className="text-brand underline" href={`/member-changes?memberId=${member.id}`}>đề nghị biến động có phê duyệt</Link>.</p>
             </div>
             <div>
+              <p id="lifecycle-status-note" className="mb-2 text-xs text-copy">Đổi trạng thái qua đề nghị được phê duyệt. <Link className="text-brand underline" href={`/member-changes?memberId=${member.id}`}>Mở biến động thành viên</Link></p>
               <label htmlFor="members--id--field-19" className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1.5">Ngày vào công đoàn *</label>
               <input id="members--id--field-19"
                 type="date"
@@ -883,6 +886,7 @@ function MemberDetail({ member, catalogs, showAlert, reload }: {
           </div>
         </form>
       )}
+      {!isEditing && <MemberHistoricalRecords memberId={member.id} />}
     </div>
   );
 }

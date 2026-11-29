@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test:browser": "node tests/browser.mjs",
-    "test:ui": "node tests/ui-quality.mjs"
+    "test:ui": "node tests/ui-quality.mjs",
+    "test:member-lifecycle": "node tests/member-lifecycle.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",

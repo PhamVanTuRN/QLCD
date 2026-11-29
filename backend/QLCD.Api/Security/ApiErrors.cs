@@ -14,6 +14,7 @@ public sealed class ApiErrors(ILogger<ApiErrors> logger) : IExceptionHandler
         var (status, message) = error switch
         {
             AdminUnlockAuthenticationException => (403, "Không xác thực được admin. Kiểm tra mật khẩu và dùng mã Authenticator mới."),
+            QLCD.Application.Features.MemberChanges.MemberChangeConflictException => (409, error.Message),
             OrganizationStateException => (409, error.Message),
             ValidationException => (400, "Dữ liệu gửi lên không hợp lệ."),
             InvalidEvidenceException => (400, "Tệp không phải PDF hợp lệ hoặc không đạt kiểm tra an toàn."),

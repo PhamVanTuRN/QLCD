@@ -14,6 +14,7 @@ public sealed class EvidenceLinks(
     public const int PendingHours = 24;
     public static bool CanUse(string module, string? role) => module switch
     {
+        "MemberChanges" => SecurityRoles.IsStaff(role),
         "Finance" => role is SecurityRoles.Central or SecurityRoles.Department or SecurityRoles.Team,
         "Members" => role is SecurityRoles.Admin or SecurityRoles.Central or SecurityRoles.Department,
         "Activities" or "Welfare" or "Initiatives" or "Emulations" =>
@@ -46,6 +47,19 @@ public sealed class EvidenceLinks(
     public async Task<bool> CanAccessAsync(EvidenceFile file, CancellationToken cancellationToken)
     {
         var role = currentUser.Role;
+        if (file.ModuleName is "MemberChanges" or "Members" && file.RelatedEntityId != Guid.Empty)
+        {
+            var change = await database.MemberChangeRequests.AsNoTracking().SingleOrDefaultAsync(r => r.Id == file.RelatedEntityId && r.EvidenceFileId == file.Id, cancellationToken);
+            if (change is not null)
+            {
+                if (!SecurityRoles.IsStaff(role)) return false;
+                if (await scope.IsInScopeAsync(change.SourceUnitId, cancellationToken)) return true;
+                return change.State is MemberChangeState.PendingReception or MemberChangeState.Completed or MemberChangeState.ReceptionRejected
+                    && change.DestinationUnitId is Guid destination
+                    && (currentUser.OrganizationId == destination || role == SecurityRoles.Department)
+                    && await scope.IsInScopeAsync(destination, cancellationToken);
+            }
+        }
         if (!CanUse(file.ModuleName, role) || !await scope.IsInScopeAsync(file.OrganizationId, cancellationToken))
             return false;
         if (file.RelatedEntityId == Guid.Empty)

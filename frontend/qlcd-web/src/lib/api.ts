@@ -285,6 +285,7 @@ export async function deleteUnionUnit(id: string) {
 
 // ==================== Union Members (Đoàn viên) ====================
 export interface UnionMemberDto {
+  hasPendingChange?: boolean;
   id: string;
   hoTen: string;
   maNhanVien: string;
@@ -550,3 +551,43 @@ export async function getFlattenedUnits(signal?: AbortSignal): Promise<{ id: str
 }
 
 export default api;
+
+export type MemberChangeKind = "InternalTransfer" | "Suspend" | "Restore" | "TransferOut";
+export type MemberChangeState = "Draft" | "PendingApproval" | "PendingReception" | "Completed" | "Returned" | "Rejected" | "ReceptionRejected" | "Cancelled";
+export interface MemberChangeInput {
+  memberId: string; destinationUnitId?: string | null; kind: MemberChangeKind; reason: string;
+  description?: string; note?: string; proposedDate?: string | null; evidenceFileId?: string | null; version?: string;
+}
+export interface MemberChangeDto extends MemberChangeInput {
+  id: string; version: string; memberName: string; memberCode: string; organizationKind: string;
+  sourceUnitId: string; sourceUnitName: string; destinationUnitName?: string; state: MemberChangeState;
+  effectiveAtUtc?: string; createdDate: string; createdByAccountId: string; submittedByAccountId?: string; approvedByAccountId?: string; receivedByAccountId?: string; createdByName?: string; approvedByName?: string; receivedByName?: string;
+}
+export interface MemberChangeDetail {
+  item: MemberChangeDto; actions: string[];
+  timeline: { id: string; action: string; state: MemberChangeState; comment?: string; actorAccountId: string; actorName?: string; occurredAtUtc: string }[];
+}
+export async function getMemberChanges(params: { page?: number; search?: string; state?: string; view?: string; memberId?: string }, signal?: AbortSignal) {
+  const { data } = await api.get<{ data: { items: MemberChangeDto[]; totalCount: number; page: number; pageSize: number; counts: { state: MemberChangeState; count: number }[] } }>("/member-changes", { params, signal });
+  return data.data;
+}
+export async function getMemberChange(id: string, signal?: AbortSignal) {
+  const { data } = await api.get<{ data: MemberChangeDetail }>(`/member-changes/${id}`, { signal }); return data.data;
+}
+export async function saveMemberChange(input: MemberChangeInput, id?: string) {
+  const { data } = id ? await api.put<{ data: string }>(`/member-changes/${id}`, input) : await api.post<{ data: string }>("/member-changes", input);
+  return data.data;
+}
+export async function actMemberChange(id: string, action: string, version: string, comment?: string) {
+  await api.post(`/member-changes/${id}/${action}`, { version, comment });
+}
+export async function getMemberChangeDestinations(search: string, page: number, signal?: AbortSignal) {
+  const { data } = await api.get<{ data: { id: string; tenDonVi: string }[]; hasMore: boolean }>("/member-changes/destinations", { params: { search, page }, signal }); return data;
+}
+export async function getMemberChangeNotifications(page = 1, signal?: AbortSignal) {
+  const { data } = await api.get<{ data: { id: string; requestId: string; event: string; readAtUtc?: string; createdDate: string }[]; hasMore: boolean; unreadCount: number }>("/member-changes/notifications", { params: { page }, signal }); return data;
+}
+export async function readMemberChangeNotification(id: string) { await api.post(`/member-changes/notifications/${id}/read`); }
+export async function getMemberChangeReport(signal?: AbortSignal) {
+  const { data } = await api.get<{ data: { active: number; inactive: number; transferredOut: number; pendingTransfer: number; pendingApproval: number; pendingReception: number; completed: number } }>("/member-changes/report", { signal }); return data.data;
+}

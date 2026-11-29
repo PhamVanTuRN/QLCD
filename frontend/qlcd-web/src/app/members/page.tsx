@@ -4,7 +4,7 @@ import DataTable from "@/components/DataTable";
 
 import useConfirmation from "@/components/useConfirmation";
 
-import FormDialog from "@/components/FormDialog";
+import MemberChangeForm from "@/components/MemberChangeForm";
 
 import LoadState from "@/components/LoadState";
 import Notice, { useNotice } from "@/components/Notice";
@@ -14,10 +14,10 @@ import ListPager from "@/components/ListPager";
 
 import { useState, useCallback } from "react";
 import { ArrowLeftRight, Pencil, Plus, Trash2 } from "lucide-react";
-import { apiMessage, getMembers, transferMember, deleteMemberApi, getUnionTree, UnionMemberDto, UnionUnitDto } from "@/lib/api";
+import { apiMessage, getMembers, deleteMemberApi, getUnionTree, UnionMemberDto, UnionUnitDto } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import Link from "next/link";
-import EvidenceUpload from "@/components/EvidenceUpload";
+
 
 const vaiTroLabels: Record<string, string> = {
   DoanVien: "Đoàn viên", ToTruong: "Tổ trưởng", ChuTichCDBP: "CT CĐBP",
@@ -58,13 +58,9 @@ export default function MembersList() {
   // Transfer modal
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [activeMember, setActiveMember] = useState<UnionMemberDto | null>(null);
-  const [targetGroup, setTargetGroup] = useState("");
-  const [transferReason, setTransferReason] = useState("");
-  const [transferFileMinhChungUrl, setTransferFileMinhChungUrl] = useState("");
 
   const { notice, dismiss, showAlert } = useNotice();
-  const [transferring, setTransferring] = useState(false);
-  const canTransfer = user?.role !== "TOCD";
+  const canTransfer = Boolean(user);
   const canDelete = user?.role === "ADMIN" || user?.role === "CDCS";
   const readMembers = useCallback((signal: AbortSignal) => getMembers({
     page, pageSize, search: searchTerm.trim() || undefined,
@@ -77,38 +73,12 @@ export default function MembersList() {
   const totalCount = result?.totalCount ?? 0;
   const { data: tree, loading: treeLoading, error: treeError, reload: reloadTree } = useResource(getUnionTree);
   const groups = tree ? collectGroups(tree) : [];
-  const teamGroups = groups.filter(group => group.activeTeam);
 
   function memberCreated(id: string) {
     setCreatedMemberId(id);
     setShowAddModal(false);
     loadMembers();
   }
-
-  const handleTransfer = async () => {
-    if (transferring || !activeMember || !targetGroup || !transferReason.trim()) return;
-    setTransferring(true);
-    dismiss();
-    try {
-      await transferMember(activeMember.id, {
-        denToCongDoanId: targetGroup,
-        lyDo: transferReason,
-        ngayHieuLuc: new Date().toISOString(),
-        fileMinhChungUrl: transferFileMinhChungUrl || undefined
-      });
-      showAlert("success", "Chuyển sinh hoạt thành công.");
-      setShowTransferModal(false);
-      setActiveMember(null);
-      setTargetGroup("");
-      setTransferReason("");
-      setTransferFileMinhChungUrl("");
-      await loadMembers();
-    } catch (err) {
-      showAlert("error", apiMessage(err, "Lỗi khi chuyển sinh hoạt"));
-    } finally {
-      setTransferring(false);
-    }
-  };
 
   const handleDeleteMember = async (id: string, name: string) => {
     if (!await confirm(`Bạn có chắc chắn muốn xóa đoàn viên "${name}" khỏi hệ thống?`)) return;
@@ -186,6 +156,7 @@ export default function MembersList() {
       </div>
 
       {/* Members table */}
+      <Link href="/member-changes" className="inline-block text-sm font-semibold text-brand underline">Mở Biến động thành viên để gửi, duyệt và tiếp nhận đề nghị</Link>
       <div className="panel overflow-hidden">
         <div className="flex flex-wrap items-center gap-2.5 border-b border-line px-4 py-3.5 sm:px-6">
           <h2 className="text-sm font-bold text-ink">Danh sách đoàn viên</h2>
@@ -243,7 +214,7 @@ export default function MembersList() {
                         ? "bg-success-soft text-success border-success-line"
                         : "bg-gold-soft text-gold-ink border-gold-line"
                     }`}>
-                      {trangThaiLabels[m.trangThai] || m.trangThai}
+                      {trangThaiLabels[m.trangThai] || m.trangThai}{m.hasPendingChange && <span className="mt-1 block text-xs text-gold-ink">Đang chuyển sinh hoạt</span>}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
@@ -256,10 +227,10 @@ export default function MembersList() {
                       </Link>
                       {canTransfer && (
                         <button
-                          onClick={() => { setActiveMember(m); setTargetGroup(""); setTransferReason(""); setTransferFileMinhChungUrl(""); dismiss(); setShowTransferModal(true); }}
+                          onClick={() => { setActiveMember(m); dismiss(); setShowTransferModal(true); }}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-soft px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-ink hover:bg-soft-strong"
                         >
-                          <ArrowLeftRight size={14} aria-hidden="true" /> Điều động
+                          <ArrowLeftRight size={14} aria-hidden="true" /> Đề nghị biến động
                         </button>
                       )}
                       {canDelete && (
@@ -295,48 +266,10 @@ export default function MembersList() {
         onClose={() => setShowAddModal(false)}
       />}
 
-      {/* Transfer Modal */}
-      {showTransferModal && activeMember && (
-        <FormDialog label="Chuyển sinh hoạt" onClose={() => { setShowTransferModal(false); dismiss(); }} busy={transferring}>
-          {notice?.type === "error" && <Notice value={notice} dismiss={dismiss} />}
-            <div>
-              <h3 className="text-base font-bold text-ink">Chuyển sinh hoạt công đoàn</h3>
-              <p className="text-xs text-muted mt-1">Điều động đoàn viên <span className="text-brand font-semibold">{activeMember.hoTen}</span> sang tổ CĐ mới.</p>
-            </div>
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="members-field-19" className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-2">Tổ CĐ đích</label>
-                <select id="members-field-19" value={targetGroup} onChange={(e) => setTargetGroup(e.target.value)}
-                  className="w-full bg-surface border border-line rounded-xl px-4 py-2 text-sm text-ink focus:outline-none focus:border-brand transition-all">
-                  <option value="">Chọn tổ CĐ đích...</option>
-                  {teamGroups.filter(g => g.id !== activeMember.maToCongDoan).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="members-field-20" className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-2">Lý do điều động</label>
-                <textarea id="members-field-20" rows={3} value={transferReason} onChange={(e) => setTransferReason(e.target.value)} placeholder="Nhập lý do điều động..."
-                  className="w-full bg-surface border border-line rounded-xl px-4 py-2 text-sm text-ink focus:outline-none focus:border-brand transition-all resize-none" />
-              </div>
-              <div>
-                <label className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-2">Quyết định/Minh chứng điều chuyển (PDF)</label>
-                <EvidenceUpload
-                  fileId={transferFileMinhChungUrl}
-                  onChange={(fileId) => setTransferFileMinhChungUrl(fileId || "")}
-                  moduleName="Members"
-                  organizationId={activeMember.maToCongDoan || user?.donViId || ""}
-                />
-              </div>
-            </div>
-            <div className="flex gap-3 justify-end">
-              <button onClick={() => { setShowTransferModal(false); setActiveMember(null); setTransferFileMinhChungUrl(""); }}
-                className="bg-soft hover:bg-soft-strong text-copy text-xs font-semibold px-4 py-2 rounded-xl border border-line transition-all">Hủy bỏ</button>
-              <button onClick={handleTransfer} disabled={transferring || !targetGroup || !transferReason.trim()}
-                className={`text-xs font-semibold px-4 py-2 rounded-xl transition-all ${
-                  targetGroup && transferReason ? "bg-brand hover:bg-brand-hover text-white shadow-md shadow-brand-strong/20" : "bg-soft text-muted cursor-not-allowed border border-line"
-                }`}>Xác nhận chuyển</button>
-            </div>
-        </FormDialog>
-      )}
+      {showTransferModal && activeMember && <MemberChangeForm member={activeMember}
+        onClose={() => { setShowTransferModal(false); setActiveMember(null); }}
+        onSaved={() => { setShowTransferModal(false); setActiveMember(null); showAlert("success", "Đã lưu bản nháp. Mở Biến động thành viên để gửi phê duyệt."); loadMembers(); }} />}
+
     </div>
   );
 }

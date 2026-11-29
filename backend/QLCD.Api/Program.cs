@@ -35,6 +35,8 @@ if (new[] { migrate, initialize, bootstrap, provision, issueEnrollment, expireSe
 builder.Services.AddApplicationServices(builder.Configuration["MediatR:LicenseKey"]);
 builder.Services.AddInfrastructureServices(builder.Configuration, builder.Environment, migrate);
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(new QLCD.Application.Features.MemberChanges.MemberChangePolicy(Math.Clamp(builder.Configuration.GetValue<int?>("MemberChanges:DueDays") ?? 7, 1, 365)));
+builder.Services.AddHostedService<QLCD.Api.Services.MemberChangeReminderWorker>();
 builder.Services.AddScoped<TotpVerifier>();
 builder.Services.AddScoped<IMfaVerifier>(provider => provider.GetRequiredService<TotpVerifier>());
 var credentialResetPermission = new CredentialResetPermission(builder.Configuration.GetValue<Guid?>("Security:CredentialResetAccountId"));

@@ -85,6 +85,7 @@ jobs:
           npx playwright-core install --with-deps chromium
           npm run test:browser
           npm run test:ui
+          npm run test:member-lifecycle
 
       - name: Retain browser evidence
         if: always()
@@ -94,4 +95,5 @@ jobs:
           path: |
             artifacts/browser/after
             artifacts/ui-quality/after
+            artifacts/member-lifecycle
           retention-days: 7

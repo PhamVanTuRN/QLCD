@@ -243,13 +243,13 @@ public class QLCDTests
         Assert.Equal(1, treeAfter.SoDoanVien); // Tổng số đoàn viên CĐCS vẫn là 1
         var cdbpAfter = treeAfter.Children.First(c => c.Id == cdbp.Id);
         Assert.Equal(1, cdbpAfter.SoDoanVien); // CĐBP 1 vẫn là 1
-        Assert.Equal(0, cdbpAfter.Children.First(c => c.Id == tcdA.Id).SoDoanVien); // Tổ A giảm về 0
-        Assert.Equal(1, cdbpAfter.Children.First(c => c.Id == tcdB.Id).SoDoanVien); // Tổ B tăng lên 1
+        Assert.Equal(1, cdbpAfter.Children.First(c => c.Id == tcdA.Id).SoDoanVien); // Chờ phê duyệt, vẫn thuộc tổ nguồn
+        Assert.Equal(0, cdbpAfter.Children.First(c => c.Id == tcdB.Id).SoDoanVien); // Chưa tiếp nhận, chưa tăng quân số
     }
 
     private class DummyCurrentUserService : QLCD.Application.Common.Interfaces.ICurrentUserService
     {
-        public Guid? UserId => Guid.Empty;
+        public Guid? UserId { get; } = Guid.NewGuid();
         public string? Username => "admin";
         public string? Role => "ADMIN";
         public Guid? OrganizationId => null;

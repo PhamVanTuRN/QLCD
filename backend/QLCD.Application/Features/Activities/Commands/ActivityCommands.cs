@@ -27,7 +27,7 @@ public record CreateActivityCommand : IRequest<Guid>
     public required string DiaDiem { get; init; }
     [StringLength(100)]
     public string? MaQRCode { get; init; }
-    [Range(typeof(decimal), "0", "9999999999999999.99")]
+    [Range(typeof(decimal), "0", "9999999999999999.99", ParseLimitsInInvariantCulture = true)]
     public decimal KinhPhi { get; init; }
     [StringLength(1000)]
     public string? KetQua { get; init; }
@@ -96,7 +96,7 @@ public record UpdateActivityCommand : IRequest<bool>
     public required string DiaDiem { get; init; }
     [StringLength(100)]
     public string? MaQRCode { get; init; }
-    [Range(typeof(decimal), "0", "9999999999999999.99")]
+    [Range(typeof(decimal), "0", "9999999999999999.99", ParseLimitsInInvariantCulture = true)]
     public decimal KinhPhi { get; init; }
     [StringLength(1000)]
     public string? KetQua { get; init; }

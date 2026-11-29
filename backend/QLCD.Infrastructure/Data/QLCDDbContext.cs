@@ -32,6 +32,11 @@ public class QLCDDbContext : DbContext, IQLCDDbContext
     public DbSet<SangKien> SangKiens { get; set; } = null!;
     public DbSet<ThiDuaCongDoan> ThiDuaCongDoans { get; set; } = null!;
     public DbSet<EvidenceFile> EvidenceFiles { get; set; } = null!;
+    public DbSet<MemberChangeRequest> MemberChangeRequests { get; set; } = null!;
+    public DbSet<MemberChangeEvent> MemberChangeEvents { get; set; } = null!;
+    public DbSet<MembershipPeriod> MembershipPeriods { get; set; } = null!;
+    public DbSet<MemberOfficeHistory> MemberOfficeHistorys { get; set; } = null!;
+    public DbSet<MemberChangeNotification> MemberChangeNotifications { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -72,6 +77,8 @@ public class QLCDDbContext : DbContext, IQLCDDbContext
             entity.Property(e => e.SoCCCD).HasMaxLength(12).IsRequired();
             entity.Property(e => e.MaNhanVien).HasMaxLength(20).IsRequired();
             entity.Property(e => e.MaToCongDoan).IsConcurrencyToken();
+            entity.Property(e => e.TrangThai).IsConcurrencyToken();
+            entity.Property(e => e.VaiTro).IsConcurrencyToken();
 
             entity.HasOne(e => e.ToCongDoan)
                 .WithMany(t => t.DoanViens)
@@ -292,6 +299,9 @@ public class QLCDDbContext : DbContext, IQLCDDbContext
             entity.HasIndex(e => new { e.ModuleName, e.RelatedEntityId });
             entity.HasIndex(e => e.OrganizationId);
         });
+
+        modelBuilder.ApplyConfiguration(new MemberChangeConfiguration());
+        MemberChangeConfiguration.ConfigureRelated(modelBuilder);
 
         // 15. Cấu hình Global Query Filter cho Soft Delete (IsDeleted == false)
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())

@@ -37,6 +37,7 @@ const row = n => ({
 });
 const cases = [
   ['/members', 'union-members', 'Bảng đoàn viên', 'ADMIN'],
+  ['/member-changes','member-changes','Bảng biến động thành viên','CDCS'],
   ['/accounts', 'accounts', 'Bảng tài khoản', 'ADMIN'],
   ['/catalogs', 'catalogs', 'Bảng danh mục', 'ADMIN'],
   ['/activities', 'activities', 'Bảng hoạt động', 'CDCS'],
@@ -69,6 +70,9 @@ try {
     const url = new URL(route.request().url());
     const path = url.pathname.replace('/api/v1/', '');
     const answer = json => route.fulfill({ json });
+    if (path === 'member-changes/report') return answer({ data: {active:10000,inactive:0,pendingTransfer:50,pendingApproval:50,pendingReception:0,completed:0} });
+    if (path === 'member-changes/notifications') return answer({ data:[],hasMore:false,unreadCount:0 });
+    if (path === 'member-changes/destinations') return answer({ data: [{ id: id(830), tenDonVi: long }], hasMore: false });
     if (path === 'auth/session' || path === 'auth/authenticator') return answer({ data: { id: id(900), hoTen: 'Tài khoản tổng hợp UI', vaiTro: role, donViTen: long, organizationId: id(800), authenticatorEnabled: true, mustChangePassword: false, needsAuthenticator: false } });
     if (path === 'auth/csrf') return answer({ token: 'ui-test-only' });
     if (allowDelete && route.request().method() === 'DELETE' && path.startsWith(endpoint + '/')) {
@@ -90,6 +94,7 @@ try {
         if (['welfare','initiatives','emulations'].includes(path)) return { ...result, trangThai: (start + index) % 3 + 1, doanVienId: id(start + index) };
         return result;
       });
+      if (path === 'member-changes') return answer({ data: { items: data.map((r,index)=>({...r,memberId:r.id,memberName:r.hoTen,memberCode:r.maNhanVien,kind:'InternalTransfer',state:['Draft','PendingApproval','PendingReception','Completed','Returned','Rejected','ReceptionRejected','Cancelled'][index%8],sourceUnitName:long,destinationUnitName:long,reason:long,version:id(index+20000)})),totalCount:count,page:number,pageSize:size,counts:[] } });
       if (path === 'union-members') return answer({ data: { items: data, totalCount: count, page: number, pageSize: size } });
       return answer({ data, hasMore: start + size < count, totals: { receipt: 999999999999, expense: 0 }, canResetCredentials: false, credentialPolicy: { initialPassword: '123456aA@', temporaryPasswordLifetimeHours: 24, activationCodeLifetimeHours: 24 } });
     }
@@ -115,7 +120,7 @@ try {
       const rows = await region.locator('tbody tr').count();
       assert.equal(rows, Math.max(1, Math.min(count, 50)), `${path} one page only`);
       if (count === 10000) {
-        await page.getByRole('navigation', { name: 'Phân trang', exact: true }).getByRole('button', { name: 'Trang sau', exact: true }).click();
+        await page.getByRole('navigation', { name: 'Phân trang', exact: true }).first().first().getByRole('button', { name: 'Trang sau', exact: true }).click();
         await settled();
         await region.getByText(api === 'accounts' ? 'tcd_thu_nghiem_51' : new RegExp('^51\\.')).first().waitFor();
         assert.equal(requests.at(-1).page, '2');
@@ -206,7 +211,7 @@ try {
       await page.goto(path);
       if (api === 'catalogs') await page.getByRole('button', { name: 'Loại tổ chức công đoàn', exact: true }).click();
       await settled();
-      const trigger = page.getByRole('button', { name: /Thêm Đoàn viên mới|Thêm Hoạt động|Ghi nhận|Yêu cầu Trợ cấp|Đăng ký|Thêm Danh mục|Khai báo Thi đua/ }).first();
+      const trigger = page.getByRole('button', { name: /Thêm Đoàn viên mới|Thêm Hoạt động|Ghi nhận|Yêu cầu Trợ cấp|Đăng ký|Thêm Danh mục|Khai báo Thi đua|Lập đề nghị/ }).first();
       if (await trigger.count() === 0) continue;
       await trigger.click();
       const dialog = page.getByRole('dialog'); await dialog.waitFor();
@@ -250,13 +255,13 @@ try {
       }
     }
     // Delete only mocked records; verify the last row of page 2 returns to page 1.
-    for (const [path, api, label, accountRole] of cases.filter(c => !['accounts','welfare'].includes(c[1]))) {
+    for (const [path, api, label, accountRole] of cases.filter(c => !['accounts','welfare','member-changes'].includes(c[1]))) {
       role = accountRole; endpoint = api; total = 51; allowDelete = true;
       await page.goto(path);
       if (api === 'catalogs') await page.getByRole('button', { name: 'Loại tổ chức công đoàn', exact: true }).click();
       const region = page.getByRole('region', { name: label, exact: true });
       await region.locator('tbody tr').nth(10).waitFor();
-      const pager = page.getByRole('navigation', { name: 'Phân trang', exact: true });
+      const pager = page.getByRole('navigation', { name: 'Phân trang', exact: true }).first().first();
       await pager.getByRole('button', { name: 'Trang sau', exact: true }).click();
       await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 1);
       assert.equal(await pager.getByRole('button', { name: 'Trang sau', exact: true }).isDisabled(), true);

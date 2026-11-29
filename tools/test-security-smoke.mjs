@@ -179,7 +179,7 @@ try {
   await department.write(`${memberPath}/${directMember.data}/transfer`, {
     denToCongDoanId: childTeam.data, lyDo: "Fixture transfer from department", ngayHieuLuc: new Date().toISOString()
   }, 200);
-  assert.equal((await directDetail()).maToCongDoan, childTeam.data);
+  assert.equal((await directDetail()).maToCongDoan, departmentUnit.data); // Legacy route submits a proposal; reception has not happened.
   assert.equal((await departmentTree()).soDoanVien, 1);
   await admin.write(`/api/v1/union-units/${childTeam.data}`, undefined, 200, "DELETE");
   const treeWithInactiveTeam = await departmentTree();
@@ -199,8 +199,8 @@ try {
     client.write(`/api/v1/union-members/${member.data}/transfer`, transfer, [200, 400, 409])));
   assert.equal(transfers.filter(response => response.ok).length, 1);
   const saved = await (await central.request(`/api/v1/union-members/${member.data}`)).json();
-  assert.equal(saved.data.maToCongDoan, targetTeam.data);
-  assert.equal(saved.data.lichSuBienDong.filter(event => event.loaiBienDong === "ChuyenSinhHoat").length, 1);
+  assert.equal(saved.data.maToCongDoan, sourceTeam.data);
+  assert.equal(saved.data.lichSuBienDong.filter(event => event.loaiBienDong === "ChuyenSinhHoat").length, 0);
 
   const retained = central.copy();
   await central.write("/api/v1/auth/logout", undefined, 204);

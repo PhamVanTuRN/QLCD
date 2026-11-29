@@ -182,7 +182,7 @@ public sealed class ReportQueriesTests
     }
 
     [SqlServerFact]
-    public async Task ConcurrentTransferRejectionRollsBackTheExtraHistoryOnSqlServer()
+    public async Task LegacyTransferSubmitsOneRequestWithoutMovingMemberOnSqlServer()
     {
         await using var first = CreateDatabase();
         await using var second = CreateDatabase();
@@ -191,6 +191,7 @@ public sealed class ReportQueriesTests
         var member = new DoanVien { HoTen = "Transfer fixture", SoCCCD = "000000000825", MaNhanVien = "REPORT825", MaToCongDoan = source.Id };
         first.DonViCongDoans.AddRange(source, destination);
         first.DoanViens.Add(member);
+        first.TaiKhoans.Add(new TaiKhoan { Id = new FixtureUser("ADMIN",null).UserId!.Value, Username = "legacy_transfer_fixture", PasswordHash = "unused", HoTen = "Synthetic", VaiTro = "ADMIN", TrangThai = true });
         await first.SaveChangesAsync();
 
         // Both contexts observe the original organization before either issues its update.
@@ -205,10 +206,10 @@ public sealed class ReportQueriesTests
         };
 
         Assert.True(await Handler(first).Handle(request, default));
-        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => Handler(second).Handle(request, default));
+        await Assert.ThrowsAsync<QLCD.Application.Features.MemberChanges.MemberChangeConflictException>(() => Handler(second).Handle(request, default));
         first.ChangeTracker.Clear();
-        Assert.Equal(destination.Id, (await first.DoanViens.SingleAsync(row => row.Id == member.Id)).MaToCongDoan);
-        Assert.Equal(1, await first.LichSuBienDongs.CountAsync(row => row.DoanVienId == member.Id));
+        Assert.Equal(source.Id, (await first.DoanViens.SingleAsync(row => row.Id == member.Id)).MaToCongDoan);
+        Assert.Equal(0, await first.LichSuBienDongs.CountAsync(row => row.DoanVienId == member.Id));
 
         static TransferUnionMemberCommandHandler Handler(QLCDDbContext database)
         {
@@ -278,7 +279,7 @@ public sealed class ReportQueriesTests
 
     private sealed record FixtureUser(string? Role, Guid? OrganizationId) : ICurrentUserService
     {
-        public Guid? UserId => null;
+        public Guid? UserId => Guid.Parse("00000000-0000-4000-8000-000000000901");
         public string? Username => null;
         public bool IsAdmin => false;
         public bool IsCdcs => false;

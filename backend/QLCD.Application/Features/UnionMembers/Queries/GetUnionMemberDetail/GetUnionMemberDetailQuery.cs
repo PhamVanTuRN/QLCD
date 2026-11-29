@@ -97,12 +97,9 @@ public class GetUnionMemberDetailQueryHandler : IRequestHandler<GetUnionMemberDe
             throw new UnauthorizedAccessException("Không có quyền xem chi tiết đoàn viên ngoài phạm vi quản lý.");
         }
 
-        var allowed = await _scopeService.GetAllowedOrganizationIdsAsync(cancellationToken);
+        // Current custodians may read this member's personal lifecycle history, while source fields remain historical.
+        // Full profile authorization above is still required; former units retain only their request/history endpoints.
         var changes = _context.LichSuBienDongs.AsNoTracking().Where(change => change.DoanVienId == member.Id);
-        if (allowed is not null)
-            changes = changes.Where(change =>
-                (!change.TuToCongDoanId.HasValue || allowed.Contains(change.TuToCongDoanId.Value)) &&
-                (!change.DenToCongDoanId.HasValue || allowed.Contains(change.DenToCongDoanId.Value)));
         var history = await changes.OrderByDescending(change => change.NgayHieuLuc).ThenBy(change => change.Id)
             .Take(50)
             .Select(change => new MemberHistoryDto(change.Id, change.LoaiBienDong, change.NgayHieuLuc,

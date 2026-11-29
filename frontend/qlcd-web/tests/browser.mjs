@@ -560,21 +560,35 @@ try {
     const newRow = page.getByRole("row").filter({ hasText: "FIXTURE02" });
     await newRow.waitFor();
     await cancelDelete(newRow.getByRole("button", { name: /Xóa/ }));
-    await newRow.getByRole("button", { name: /Điều động/ }).click();
-    const transfer = page.getByRole("dialog", { name: "Chuyển sinh hoạt" });
+    await newRow.getByRole("button", { name: /Đề nghị biến động/ }).click();
+    const transfer = page.getByRole("dialog", { name: "Lập đề nghị biến động" });
     const beforeTransfer = writes.length;
-    await transfer.getByLabel("Tổ CĐ đích").selectOption(targetTeam);
-    await transfer.getByLabel("Lý do điều động").fill("Hủy trước khi chuyển");
+    await transfer.getByRole("combobox", { name: /Đơn vị đề nghị chuyển đến/ }).selectOption(targetTeam);
+    await transfer.getByLabel("Lý do *", { exact: true }).fill("Hủy trước khi chuyển");
     await transfer.getByRole("button", { name: "Đóng hộp thoại", exact: true }).click();
     await transfer.waitFor({ state: "hidden" });
     assert.equal(writes.length, beforeTransfer);
-    await newRow.getByRole("button", { name: /Điều động/ }).click();
-    await transfer.getByLabel("Tổ CĐ đích").selectOption(targetTeam);
-    await transfer.getByLabel("Lý do điều động").fill("Kiểm tra ghi lịch sử chuyển sinh hoạt");
-    await transfer.getByRole("button", { name: "Xác nhận chuyển" }).click();
-    await newRow.getByText("Tổ đích thử nghiệm").waitFor();
+    await newRow.getByRole("button", { name: /Đề nghị biến động/ }).click();
+    await transfer.getByRole("combobox", { name: /Đơn vị đề nghị chuyển đến/ }).selectOption(targetTeam);
+    await transfer.getByLabel("Lý do *", { exact: true }).fill("Kiểm tra ghi lịch sử chuyển sinh hoạt");
+    await transfer.getByRole("button", { name: "Lưu đề nghị" }).click();
+    await transfer.waitFor({ state: "hidden" });
+    const pending = await (await context.request.get("/api/v1/member-changes?search=Kiểm tra ghi lịch sử chuyển sinh hoạt")).json();
+    assert.equal(pending.data.items.length, 1);
+    const pendingId = pending.data.items[0].id;
+    await open(`/member-changes?request=${pendingId}`);
+    const requestDialog = page.getByRole("dialog", { name: "Chi tiết đề nghị biến động", exact: true });
+    for (const name of ["Gửi phê duyệt", "Phê duyệt"]) {
+      await requestDialog.getByRole("button", { name, exact: true }).click();
+      await page.getByRole("dialog", { name: "Xác nhận xử lý đề nghị", exact: true }).getByRole("button", { name: "Xác nhận", exact: true }).click();
+      await page.getByRole("dialog", { name: "Xác nhận xử lý đề nghị", exact: true }).waitFor({ state: "hidden" });
+    }
+    await requestDialog.getByText("Chờ tiếp nhận", { exact: true }).first().waitFor();
+    await requestDialog.getByRole("button", { name: "Đóng hộp thoại", exact: true }).click();
+    await open("/members");
+    await newRow.waitFor();
     await newRow.getByRole("link", { name: "Đoàn viên qua giao diện" }).click();
-    await page.getByText("Kiểm tra ghi lịch sử chuyển sinh hoạt", { exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Đoàn viên qua giao diện", exact: true }).waitFor();
     await page.getByRole("button", { name: /Chỉnh sửa/ }).click();
     await page.getByLabel(/Họ và tên/).fill("Đoàn viên đã cập nhật");
     await page.getByRole("button", { name: /Thêm ngoại ngữ/ }).click();
@@ -583,7 +597,7 @@ try {
     await page.getByRole("heading", { name: "Đoàn viên đã cập nhật" }).waitFor();
     await page.getByRole("cell", { name: "Tiếng Pháp", exact: true }).waitFor();
     await cancelDelete(page.getByRole("button", { name: /Xóa Hồ Sơ/ }));
-    report.flows.push("Create, cancel/confirm transfer, view history, edit member; cancel deletion in list and detail");
+    report.flows.push("Create/cancel draft, submit and approve without moving member before reception; edit member and refuse deletion");
 
     // The expanded block/organization GUI fixture shares the production per-IP quota.
     // Start the remaining business CRUD in a fresh window instead of relaxing limits.

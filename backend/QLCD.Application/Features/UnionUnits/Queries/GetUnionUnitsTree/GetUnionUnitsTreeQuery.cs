@@ -88,7 +88,7 @@ public class GetUnionUnitsTreeQueryHandler : IRequestHandler<GetUnionUnitsTreeQu
             TrangThai = u.TrangThai,
             CoTheTiepNhanDoanVien = eligibleUnits.Any(eligible => eligible.Id == u.Id)
         }).ToListAsync(cancellationToken);
-        var activeMembers = await members.Where(d => d.TrangThai == TrangThaiDoanVien.DangSinhHoat)
+        var activeMembers = await members.Where(d => (d.TrangThai == TrangThaiDoanVien.DangSinhHoat || d.TrangThai == TrangThaiDoanVien.KhoiPhuc))
             .Select(d => new 
             { 
                 d.Id, 

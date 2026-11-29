@@ -17,7 +17,7 @@ public record CreateFinanceCommand : IRequest<Guid>
     public Guid DonViId { get; init; }
     [Required, StringLength(50)]
     public required string LoaiGiaoDich { get; init; }
-    [Range(typeof(decimal), "0.01", "9999999999999999.99")]
+    [Range(typeof(decimal), "0.01", "9999999999999999.99", ParseLimitsInInvariantCulture = true)]
     public decimal SoTien { get; init; }
     public DateTime NgayGiaoDich { get; init; }
     [Required, StringLength(100)]
@@ -90,7 +90,7 @@ public record UpdateFinanceCommand : IRequest<bool>
     public Guid DonViId { get; init; }
     [Required, StringLength(50)]
     public required string LoaiGiaoDich { get; init; }
-    [Range(typeof(decimal), "0.01", "9999999999999999.99")]
+    [Range(typeof(decimal), "0.01", "9999999999999999.99", ParseLimitsInInvariantCulture = true)]
     public decimal SoTien { get; init; }
     public DateTime NgayGiaoDich { get; init; }
     [Required, StringLength(100)]

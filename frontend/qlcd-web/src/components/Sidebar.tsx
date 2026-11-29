@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  Activity, ChartNoAxesColumn, CircleUserRound, ClipboardCheck, KeyRound, LayoutDashboard,
+  ArrowLeftRight, Activity, ChartNoAxesColumn, CircleUserRound, ClipboardCheck, KeyRound, LayoutDashboard,
   Lightbulb, ListTree, LogOut, Settings, Shield, Trophy, Users, Wallet,
 } from "lucide-react";
 import { useAuth, type UserProfile } from "@/lib/auth-context";
@@ -15,6 +15,7 @@ const nav = [
     { href: "/", label: "Tổng quan", icon: LayoutDashboard },
     { href: "/organizations", label: "Cây tổ chức", icon: ListTree },
     { href: "/members", label: "Đoàn viên", icon: Users },
+    { href: "/member-changes", label: "Biến động thành viên", icon: ArrowLeftRight },
   ] },
   { name: "Nghiệp vụ", items: [
     { href: "/activities", label: "Hoạt động", icon: Activity },

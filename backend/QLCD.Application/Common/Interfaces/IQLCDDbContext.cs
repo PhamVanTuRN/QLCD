@@ -26,6 +26,11 @@ public interface IQLCDDbContext
     DbSet<SangKien> SangKiens { get; }
     DbSet<ThiDuaCongDoan> ThiDuaCongDoans { get; }
     DbSet<EvidenceFile> EvidenceFiles { get; }
+    DbSet<MemberChangeRequest> MemberChangeRequests { get; }
+    DbSet<MemberChangeEvent> MemberChangeEvents { get; }
+    DbSet<MembershipPeriod> MembershipPeriods { get; }
+    DbSet<MemberOfficeHistory> MemberOfficeHistorys { get; }
+    DbSet<MemberChangeNotification> MemberChangeNotifications { get; }
     
     DatabaseFacade Database { get; }
 

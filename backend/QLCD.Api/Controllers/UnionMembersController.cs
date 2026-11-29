@@ -107,6 +107,7 @@ public class UnionMembersController : ControllerBase
         var command = new TransferUnionMemberCommand
         {
             DoanVienId = id,
+            Trace = HttpContext.TraceIdentifier,
             DenToCongDoanId = request.DenToCongDoanId,
             LyDo = request.LyDo,
             NgayHieuLuc = request.NgayHieuLuc,
@@ -114,7 +115,7 @@ public class UnionMembersController : ControllerBase
         };
 
         var result = await _mediator.Send(command, HttpContext.RequestAborted);
-        return Ok(new { success = true, data = result });
+        return Ok(new { success = true, data = result, workflowState = "PendingApproval", statusUrl = $"/api/v1/member-changes?memberId={id}" });
     }
 }
 

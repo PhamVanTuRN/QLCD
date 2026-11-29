@@ -12,6 +12,8 @@ public static class DependencyInjection
 
         services.AddValidatorsFromAssembly(assembly);
         services.AddScoped<QLCD.Application.Common.EvidenceLinks>();
+        services.AddScoped<QLCD.Application.Features.MemberChanges.MemberChangeService>();
+        services.AddScoped<QLCD.Application.Features.MemberChanges.MemberChangeQueryHandler>();
         
         services.AddMediatR(cfg =>
         {

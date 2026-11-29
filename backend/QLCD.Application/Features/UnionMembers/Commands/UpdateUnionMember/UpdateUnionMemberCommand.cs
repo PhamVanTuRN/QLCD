@@ -102,6 +102,12 @@ public class UpdateUnionMemberCommandHandler : IRequestHandler<UpdateUnionMember
         if (request.MaToCongDoan != member.MaToCongDoan)
             throw new ArgumentException("Đổi đơn vị phải thực hiện qua chức năng chuyển sinh hoạt.");
 
+        if (request.TrangThai != member.TrangThai)
+            throw new ArgumentException("Đổi trạng thái phải lập yêu cầu biến động và được phê duyệt.");
+
+        if (member.TrangThai == QLCD.Domain.Enums.TrangThaiDoanVien.ChuyenDi)
+            throw new ArgumentException("Hồ sơ đã chuyển ra ngoài chỉ được đọc; tiếp nhận lại phải theo quy trình được phê duyệt.");
+
         // Kiểm tra trùng CCCD
         var existsCccd = await _context.DoanViens.AnyAsync(d => d.SoCCCD == request.SoCCCD && d.Id != request.Id, cancellationToken);
         if (existsCccd)

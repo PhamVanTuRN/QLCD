@@ -17,7 +17,7 @@ public record CreateWelfareCommand : IRequest<Guid>
     public Guid DoanVienId { get; init; }
     [Required, StringLength(50)]
     public required string LoaiPhucLoi { get; init; }
-    [Range(typeof(decimal), "0", "9999999999999999.99")]
+    [Range(typeof(decimal), "0", "9999999999999999.99", ParseLimitsInInvariantCulture = true)]
     public decimal KinhPhiHoTro { get; init; }
     public DateTime NgayHoTro { get; init; }
     [Required, StringLength(500)]
@@ -91,7 +91,7 @@ public record UpdateWelfareCommand : IRequest<bool>
     public Guid DoanVienId { get; init; }
     [Required, StringLength(50)]
     public required string LoaiPhucLoi { get; init; }
-    [Range(typeof(decimal), "0", "9999999999999999.99")]
+    [Range(typeof(decimal), "0", "9999999999999999.99", ParseLimitsInInvariantCulture = true)]
     public decimal KinhPhiHoTro { get; init; }
     public DateTime NgayHoTro { get; init; }
     [Required, StringLength(500)]

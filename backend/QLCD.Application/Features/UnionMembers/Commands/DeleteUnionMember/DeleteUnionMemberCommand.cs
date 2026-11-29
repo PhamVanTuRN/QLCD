@@ -35,6 +35,12 @@ public class DeleteUnionMemberCommandHandler : IRequestHandler<DeleteUnionMember
             throw new UnauthorizedAccessException("Không có quyền xóa đoàn viên ngoài phạm vi quản lý.");
         }
 
+        if (member.TrangThai == QLCD.Domain.Enums.TrangThaiDoanVien.ChuyenDi)
+            throw new ArgumentException("Hồ sơ đã chuyển ra ngoài chỉ được đọc; tiếp nhận lại phải theo quy trình được phê duyệt.");
+
+        if (await _context.MemberChangeRequests.AnyAsync(r => r.MemberId == member.Id && r.IsOpen, cancellationToken))
+            throw new ArgumentException("Hồ sơ đang có yêu cầu biến động. Hãy xử lý yêu cầu trước.");
+
         // Soft delete
         member.IsDeleted = true;
         await _context.SaveChangesAsync(cancellationToken);

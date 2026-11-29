@@ -1,3 +1,4 @@
+using QLCD.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,6 +24,7 @@ public record GetUnionMembersQuery : IRequest<GetUnionMembersResult>
 
 public class UnionMemberDto
 {
+    public bool HasPendingChange { get; set; }
     public Guid Id { get; set; }
     public string HoTen { get; set; } = "";
     public string MaNhanVien { get; set; } = "";
@@ -123,6 +125,7 @@ public class GetUnionMembersQueryHandler : IRequestHandler<GetUnionMembersQuery,
                 TenToCongDoan = d.ToCongDoan != null ? d.ToCongDoan.TenDonVi : "",
                 VaiTro = d.VaiTro,
                 TrangThai = d.TrangThai,
+                HasPendingChange = _context.MemberChangeRequests.Any(r => r.MemberId == d.Id && r.Kind == MemberChangeKind.InternalTransfer && (r.State == MemberChangeState.PendingApproval || r.State == MemberChangeState.PendingReception)),
                 NgayVaoCongDoan = d.NgayVaoCongDoan,
                 DangVien = d.DangVien,
                 TrinhDoHocVan = d.TrinhDoHocVan

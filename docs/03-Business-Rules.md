@@ -44,3 +44,7 @@ Tài liệu này tổng hợp toàn bộ các quy tắc ràng buộc logic nghi�
 - Cây phân nhóm các đơn vị cùng cha theo khối, kèm nhãn khối của mỗi đơn vị. Group header không phải node đơn vị, không thay MaParent/ID/quyền truy cập. Thống kê khối tính theo phân loại của chính đơn vị, không cộng lại theo khối của cha.
 - Ngừng/khôi phục đơn vị giữ nguyên MaKhoi; khóa/mở tài khoản không thay khối; sửa/ngừng khối không thay trạng thái đơn vị, tài khoản hay phiên/quyền của họ. Khối ngừng dùng không chặn nghiệp vụ của đơn vị đang hoạt động.
 - Các dòng DanhMucDungChung loại KhoiChuyenMon cũ được bảo toàn và chỉ đọc (GET catalogs legacy), không tự đối sánh/ghép ID theo tên. Không tạo/sửa/xóa thêm dòng khối qua API danh mục chung; dùng management-blocks. Không tiếp tục seed nguồn danh mục trùng này.
+
+## Biến động có phê duyệt
+
+Quy tắc chuyển tức thời cũ được thay thế bằng [MEMBER_LIFECYCLE](business/MEMBER_LIFECYCLE.md): giữ ID, đơn vị và quân số khi chờ; CDCS duyệt, đơn vị đích tiếp nhận mới chuyển. Ngừng/khôi phục/chuyển ra ngoài dùng cùng state machine; không đổi trạng thái qua sửa metadata. Giữ nguyên đơn vị phát sinh của lịch sử và không chuyển quyền tài khoản.
